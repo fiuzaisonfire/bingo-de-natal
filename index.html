@@ -15,7 +15,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Fraunces:opsz,wght@9..144,600..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Baloo+2:wght@800&family=Fraunces:opsz,wght@9..144,600..900&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Direção "Vitrine de dezembro": objetos fotografados (vidro soprado, madeira, latão) sobre
@@ -276,39 +276,47 @@ img.prop{display:block;-webkit-user-drag:none}
 .festa p{font-size:17px;text-wrap:balance}
 .festa .sortear{width:100%}
 
-/* Jogo do Gui: pegar os enfeites que caem (para os pequenos; sem erro, sem perder) */
-.gui{position:fixed;inset:0;z-index:35;overflow:hidden;touch-action:none;
-  background:linear-gradient(rgba(7,19,15,.2),rgba(7,19,15,.62)),var(--noite) url(img/fundo-festa.webp) center/cover}
+/* Jogo do Gui: pegar os enfeites que caem. Para quem ainda não lê: o Noel fala tudo, nada depende de texto. */
+.gui{position:fixed;inset:0;z-index:35;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;
+  background:#191c63 url(img/fundo-gui.webp) center bottom/cover}
 .gui-campo{position:absolute;inset:0;z-index:1}
-.gui-topo{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;
-  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;pointer-events:none}
-.gui-sair{pointer-events:auto;min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:14px;
-  background:rgba(4,12,10,.6);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
-.gui-sair.armado{background:var(--rubi);color:#fff}
-.gui-estrelas{flex:1;display:flex;justify-content:center;gap:3px}
-.gui-estrelas i{width:22px;height:22px;background:rgba(255,255,255,.2);transition:background .2s,transform .3s cubic-bezier(.3,1.5,.5,1);
-  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
-.gui-estrelas i.on{background:var(--ouro);transform:scale(1.2)}
+.gui-topo{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:6px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;pointer-events:none}
+.gui-sair{pointer-events:auto;flex:none;min-width:40px;height:40px;padding:0 12px;border-radius:99px;font-weight:700;font-size:15px;color:#fff;
+  background:rgba(20,16,80,.55);border:2px solid rgba(255,255,255,.35)}
+.gui-sair.armado{background:#e23b4a;border-color:#fff}
+.gui-estrelas{flex:1;display:flex;justify-content:center;gap:1px;padding:5px 8px;border-radius:99px;background:rgba(20,16,80,.45)}
+.gui-estrelas i{flex:1;max-width:30px;aspect-ratio:1;background:url(img/enfeite-2.webp) center/contain no-repeat;filter:grayscale(1) brightness(.55);opacity:.5}
+.gui-estrelas i.on{filter:none;opacity:1;animation:guiAcende .45s cubic-bezier(.3,1.6,.5,1)}
+.gui-voa{position:absolute;left:0;top:0;z-index:5;width:44px;height:44px;pointer-events:none;background:url(img/enfeite-2.webp) center/contain no-repeat}
 .cai{position:absolute;left:0;top:0;width:var(--t);height:var(--t);cursor:pointer;touch-action:none}
-.cai>span{display:block;width:100%;height:100%;position:relative;transform-origin:50% -30%;animation:balanca 2.2s ease-in-out infinite alternate}
-.cai>span::before{content:'';position:absolute;width:130.55%;height:130.55%;left:-15.27%;top:-25.81%;background:var(--img) center/100% 100% no-repeat}
-.cai img{display:block;width:120%;height:120%;margin:-10%;pointer-events:none;-webkit-user-drag:none}
-.e0{--img:url(img/bola-0.webp)}.e1{--img:url(img/bola-1.webp)}.e2{--img:url(img/bola-2.webp)}
-.e3{--img:url(img/bola-3.webp)}.e4{--img:url(img/bola-4.webp)}.e5{--img:url(img/bola-5.webp)}
-@keyframes balanca{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-@keyframes pula{to{transform:translateY(-9px)}}
-.gui-dica{position:absolute;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:2;text-align:center;pointer-events:none;
-  font-family:var(--display);font-weight:800;font-size:27px;color:var(--marfim);text-shadow:0 2px 10px rgba(0,0,0,.65);animation:pula 1s ease-in-out infinite alternate}
-.gui-ajudante{position:absolute;left:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:2;font-size:66px;line-height:1;pointer-events:none;
-  animation:pula 1.4s ease-in-out infinite alternate}
-.gui-festa{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
-  text-align:center;padding:24px;background:rgba(3,9,7,.6)}
-.gui-festa h2{font-family:var(--display);font-weight:900;font-style:italic;font-size:clamp(46px,14.5vw,82px);line-height:1;color:var(--ouro);
-  text-shadow:0 4px 0 #7a5410,0 14px 26px rgba(0,0,0,.5);text-wrap:balance;animation:bate .7s ease-in-out infinite alternate}
-.noel{font-size:min(50vw,220px);line-height:1.1}
-.gui-entra{width:100%;min-height:56px;border-radius:16px;color:#33210a;background:linear-gradient(180deg,#f6d489,var(--ouro) 60%,#c08f35);
-  border:1px solid rgba(255,240,200,.7);font-family:var(--display);font-weight:800;font-size:20px}
+.cai::before{content:'';position:absolute;inset:-12px}
+.cai img{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;-webkit-user-drag:none;transform-origin:50% 0;
+  animation:balanca 1.9s ease-in-out infinite alternate}
+.cai.dica::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:5px solid #fff;opacity:0;pointer-events:none;animation:guiAnel 1.1s ease-out infinite}
+.gui-ajud{position:absolute;left:0;bottom:calc(4px + env(safe-area-inset-bottom,0px));z-index:2;width:min(44vw,26vh,210px);aspect-ratio:3/4;pointer-events:none;
+  transform-origin:50% 100%;animation:guiRespira 1.5s ease-in-out infinite alternate}
+.gui-ajud.fala{animation:guiFala .3s ease-in-out infinite alternate}
+.gui-ajud img{position:absolute;left:0;bottom:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%;opacity:0}
+.gui-ajud[data-pose=ola] .p-ola,.gui-ajud[data-pose=aponta] .p-aponta,.gui-ajud[data-pose=festa] .p-festa{opacity:1}
+.gui-festa{position:absolute;inset:0;z-index:4;overflow:hidden;background:#191c63 url(img/fundo-gui.webp) center bottom/cover}
+.gui-festa video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .25s}
+.gui-festa video.on{opacity:1}
+.gui-pulo{position:absolute;left:50%;bottom:8%;width:min(84vw,50vh);margin-left:calc(min(84vw,50vh) / -2);transform-origin:50% 100%;
+  animation:guiPulo .6s cubic-bezier(.3,0,.4,1) infinite alternate}
+.gui-festa h2{position:absolute;left:0;right:0;top:calc(8% + env(safe-area-inset-top,0px));margin:0;padding:0 14px;text-align:center;
+  font-family:'Baloo 2',var(--display);font-weight:800;font-size:clamp(44px,13.5vw,76px);line-height:.95;color:#fff;
+  -webkit-text-stroke:9px #2b1b86;paint-order:stroke fill;text-shadow:0 6px 0 #1a1058;text-wrap:balance;animation:bate .7s ease-in-out infinite alternate}
+.gui-entra{width:100%;min-height:60px;border-radius:18px;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;
+  background:#4433c4;border:2px solid rgba(255,255,255,.55);font-family:'Baloo 2',var(--display);font-weight:800;font-size:22px}
+.gui-entra img{height:56px;width:auto;margin:-8px 0}
 .gui-entra:disabled{filter:saturate(.4) brightness(.8)}
+@keyframes balanca{from{transform:rotate(-11deg)}to{transform:rotate(11deg)}}
+@keyframes guiAcende{from{transform:scale(2.2) rotate(-30deg)}to{transform:scale(1)}}
+@keyframes guiAnel{from{transform:scale(.7);opacity:.9}to{transform:scale(1.25);opacity:0}}
+@keyframes guiRespira{from{transform:scale(1.03,.97)}to{transform:scale(.98,1.03)}}
+@keyframes guiFala{from{transform:scale(1.04,.96) rotate(-2deg)}to{transform:scale(.97,1.05) rotate(2deg)}}
+@keyframes guiPulo{from{transform:translateY(0) scale(1.07,.93)}to{transform:translateY(-15%) scale(.95,1.06) rotate(4deg)}}
 
 /* abertura */
 .abre{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;
@@ -417,7 +425,7 @@ img.prop{display:block;-webkit-user-drag:none}
     <div class="linha"><span>Sortear sozinho</span><div class="seg" id="opAuto"><button data-v="0">Não</button><button data-v="8">8 s</button><button data-v="15">15 s</button><button data-v="25">25 s</button></div></div>
     <div class="linha"><span>As cartelas vão até</span><div class="seg" id="opMax"><button data-v="75">75</button><button data-v="90">90</button></div></div>
     <p class="nota" id="notaMax" hidden>Para trocar entre 75 e 90, comece um novo jogo.</p>
-    <button class="largo" id="opGui">🎅 Jogo do Gui</button>
+    <button class="largo" id="opGui">Jogo do Gui</button>
     <button class="largo" id="opTela">Tela cheia</button>
     <button class="largo perigo" id="opNovo">Novo jogo</button>
   </div>
@@ -449,14 +457,16 @@ img.prop{display:block;-webkit-user-drag:none}
 <div class="gui" id="gui" hidden>
   <div class="gui-campo" id="guiCampo"></div>
   <div class="gui-topo">
-    <button class="gui-sair" id="guiSair">Sair</button>
+    <button class="gui-sair" id="guiSair" aria-label="Sair do jogo">✕</button>
     <div class="gui-estrelas" id="guiEstrelas" aria-label="Enfeites pegos"></div>
   </div>
-  <p class="gui-dica" id="guiDica">Toque nos enfeites!</p>
-  <div class="gui-ajudante" aria-hidden="true">🎅</div>
+  <div class="gui-ajud" id="guiAjud" data-pose="ola" aria-hidden="true">
+    <img class="p-ola" data-src="img/noel-ola.webp" alt=""><img class="p-aponta" data-src="img/noel-aponta.webp" alt=""><img class="p-festa" data-src="img/noel-festa.webp" alt="">
+  </div>
   <div class="gui-festa" id="guiFesta" hidden>
+    <img class="gui-pulo" data-src="img/noel-festa.webp" alt="">
+    <video id="guiVideo" muted playsinline loop preload="none" data-src="video/noel-festa.mp4"></video>
     <h2 id="guiFrase"></h2>
-    <div class="noel" id="guiNoel" aria-hidden="true">🎅</div>
   </div>
 </div>
 
@@ -469,7 +479,7 @@ img.prop{display:block;-webkit-user-drag:none}
     <div class="abre-max" id="abreMax"><span>As cartelas vão até</span><div class="seg" id="segInicio"><button data-v="75">75</button><button data-v="90">90</button></div></div>
     <button class="sortear" id="abreVai" disabled>Carregando…</button>
     <button class="fantasma" id="abreNovo" hidden>Novo jogo</button>
-    <button class="gui-entra" id="abreGui" disabled>🎅 Jogo do Gui</button>
+    <button class="gui-entra" id="abreGui" disabled><img src="img/noel-ola.webp" alt="">Jogo do Gui</button>
     <div class="abre-barra" id="abreBarra"><i id="abreProg"></i></div>
     <p class="nota">Deixe o volume alto e o celular fora do silencioso.</p>
   </div>
@@ -1328,73 +1338,116 @@ function festa(tipo){
 }
 function fechaFesta(){ clearInterval(festaTimer); fecha('festa'); musica.modo(state.tenso ? 'tensa' : 'festa', 1); }
 
-/* ---------- Jogo do Gui: pegar os enfeites que caem, com o Papai Noel dando os parabéns ---------- */
+/* ---------- Jogo do Gui: pegar os enfeites que caem; o Noel conversa, conta e comemora ---------- */
 const GUI = (() => {
-  const tela = $('gui'), campo = $('guiCampo'), est = $('guiEstrelas'), festaEl = $('guiFesta'), frase = $('guiFrase'), noel = $('guiNoel'), dica = $('guiDica'), sair = $('guiSair');
-  const META = 10, FRASES = ['Parabéns, Guigui!', 'Arrasou, Guilherme!', 'Feliz Natal, Gui!'];
+  const tela = $('gui'), campo = $('guiCampo'), est = $('guiEstrelas'), festaEl = $('guiFesta'), frase = $('guiFrase'), ajud = $('guiAjud'), sair = $('guiSair'), video = $('guiVideo');
+  const META = 10, PRESENTE = 6, FRASES = ['Parabéns, Guigui!', 'Arrasou, Guilherme!', 'Feliz Natal, Gui!'];
   const NOTAS = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760];
+  const CORES = [['#e8283a', '#ffd76a'], ['#2f6bff', '#ffffff'], ['#ffd23a', '#fff4c4'], ['#ff4a5a', '#ffffff'], ['#c9803f', '#ffffff'], ['#ffc83a', '#e8283a'], ['#3fc45a', '#e8283a'], ['#8a3fe0', '#ffd76a']];
+  // falas gravadas: 0 convite · 1-3 festa · 4-13 contagem · 14 presente · 15-16 chamadas · 17 de novo · 18 tchau
+  const NUM = ['Um!', 'Dois!', 'Três!', 'Quatro!', 'Cinco!', 'Seis!', 'Sete!', 'Oito!', 'Nove! Só falta um!', 'Dez!'];
+  const TEXTO = {0:'Oi, Guigui! Vamos pegar os enfeites de Natal?', 14:'Uau! Um presente!', 15:'Toca nas bolinhas, Gui!', 16:'Cadê você, Guigui? Pega o enfeite!', 17:'De novo! Vamos lá, Gui!', 18:'Tchau, Gui! Feliz Natal!'};
+  const textoDe = i => i >= 1 && i <= 3 ? 'Ho, ho, ho! ' + FRASES[i - 1] : i >= 4 && i <= 13 ? NUM[i - 4] : TEXTO[i] || '';
   const falas = {};
-  let aberto = false, pontos = 0, rodada = 0, timer = null, pausa = false, baixou = false, tocando = null, sairT = null;
+  let aberto = false, pontos = 0, rodada = 0, timer = null, pausa = false, baixou = false, pronto = false, novato = true;
+  let tocando = null, tocandoNum = false, espera = null, sairT = null, ocioT = null, poseT = null, chamada = 0;
   est.innerHTML = '<i></i>'.repeat(META);
 
-  function baixa(){   // falas gravadas do Papai Noel: 0 convite, 1 parabéns, 2 arrasou, 3 feliz natal
+  function prepara(){   // imagens e vídeo só entram quando o jogo vai ser usado
+    if (pronto) return; pronto = true;
+    tela.querySelectorAll('[data-src]').forEach(el => { el.src = el.dataset.src; });
+    for (let k = 0; k < 8; k++){ const im = new Image(); im.src = `img/enfeite-${k}.webp`; }
+    video.addEventListener('playing', () => video.classList.add('on'));
+    video.addEventListener('error', () => video.classList.remove('on'));
+  }
+  function baixa(){
     if (baixou) return; baixou = true;
-    for (let i = 0; i < 4; i++){
+    for (let i = 0; i < 19; i++){
       try{ fetch(`audio/noel-${i}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(ab => ab && sfx.ac ? musica.decodifica(ab) : null).then(b => { if (b) falas[i] = b; }).catch(() => {}); }catch(e){}
     }
   }
-  function fala(i, texto){
-    const b = falas[i];
-    if (b && sfx.ac && sfx.out){
-      try{ if (tocando) tocando.stop(); }catch(e){}
-      const n = sfx.ac.createBufferSource(), g = sfx.ac.createGain(); g.gain.value = 1.3; n.buffer = b; n.connect(g); g.connect(sfx.out);
-      musica.abaixa(true); n.onended = () => { if (tocando === n){ tocando = null; musica.abaixa(false); } };
-      n.start(); tocando = n; return;
-    }
-    // sem a gravação: a voz do aparelho, mais grave
-    if (!('speechSynthesis' in window)) return;
+  function cala(){ try{ if (tocando){ tocando.onended = null; tocando.stop(); } }catch(e){} tocando = null; espera = null; ajud.classList.remove('fala'); }
+  function toca(i){
+    const b = falas[i]; if (!b || !sfx.ac || !sfx.out) return false;
+    const fila = espera; cala(); espera = fila;
+    const n = sfx.ac.createBufferSource(), g = sfx.ac.createGain(); g.gain.value = 1.3; n.buffer = b; n.connect(g); g.connect(sfx.out);
+    musica.abaixa(true); ajud.classList.add('fala'); tocandoNum = i >= 4 && i <= 13;
+    n.onended = () => {
+      if (tocando !== n) return;
+      tocando = null; ajud.classList.remove('fala');
+      if (espera != null && aberto){ const j = espera; espera = null; diz(j); } else { espera = null; musica.abaixa(false); }
+    };
+    n.start(); tocando = n; return true;
+  }
+  function diz(i, fila){
+    if (fila && tocando && !tocandoNum){ espera = i; return; }   // deixa o Noel terminar a frase; o número vem em seguida
+    espera = null;
+    if (toca(i)) return;
+    if (!('speechSynthesis' in window)) return;                  // sem a gravação: a voz do aparelho, mais grave
     try{
       speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance('Ho, ho, ho! ' + texto); u.lang = 'pt-BR'; u.pitch = .55; u.rate = .9;
+      const u = new SpeechSynthesisUtterance(textoDe(i)); u.lang = 'pt-BR'; u.pitch = .6; u.rate = .95;
       const vs = speechSynthesis.getVoices(), v = vs.find(v => /^pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)); if (v) u.voice = v;
       const solta = () => musica.abaixa(false); u.onend = solta; u.onerror = solta; setTimeout(solta, 6000);
       musica.abaixa(true); speechSynthesis.speak(u);
     }catch(e){}
   }
   // espera a gravação carregar por até 2,5 s antes de cair na voz do aparelho
-  function tenta(i, texto, n){ if (!aberto) return; if (falas[i] || n <= 0) fala(i, texto); else setTimeout(() => tenta(i, texto, n - 1), 250); }
+  function tenta(i, n){ if (!aberto) return; if (falas[i] || n <= 0) diz(i); else setTimeout(() => tenta(i, n - 1), 250); }
+
+  function pose(p, ms){
+    clearTimeout(poseT); ajud.dataset.pose = p;
+    if (ms) poseT = setTimeout(() => { ajud.dataset.pose = 'aponta'; }, ms);
+  }
+  function pulinho(){
+    if (menosMov) return;
+    ajud.animate([{transform:'translateY(0) scale(1.08,.9)'}, {transform:'translateY(-16%) scale(.94,1.08)', offset:.45}, {transform:'translateY(0) scale(1.06,.94)', offset:.85}, {transform:'translateY(0) scale(1)'}], {duration:520, easing:'ease-out'});
+  }
+  function ocio(ms){   // ficou parado: o Noel chama pelo nome e aponta
+    clearTimeout(ocioT);
+    ocioT = setTimeout(() => {
+      if (!aberto || pausa) return;
+      if (!tocando){ diz(15 + (chamada++ % 2)); pose('aponta'); pulinho(); }
+      ocio(7500);
+    }, ms || 6500);
+  }
 
   function solta(){
     if (!aberto || pausa) return;
-    if (campo.childElementCount < 7){
-      const W = innerWidth, H = innerHeight, t = Math.round(Math.min(118, Math.max(86, W * .26)));
-      const el = document.createElement('div'); el.className = 'cai'; el.style.setProperty('--t', t + 'px');
-      if (Math.random() < .13 && pontos > 1){ el.dataset.tipo = 'presente'; el.innerHTML = '<img src="img/presente.webp" alt="">'; }
-      else { el.dataset.tipo = 'bola'; el.dataset.cor = Math.floor(Math.random() * 6); el.innerHTML = `<span class="e${el.dataset.cor}"></span>`; }
-      const x = 8 + Math.random() * (W - t - 16), desvio = (Math.random() - .5) * 70, dur = Math.max(3800, 7000 - rodada * 450) * (.85 + Math.random() * .4);
+    if (campo.childElementCount < 6){
+      const W = innerWidth, H = innerHeight, t = Math.round(Math.min(128, Math.max(96, W * .29)));
+      const k = Math.random() < .14 && pontos > 1 && pontos < META - 1 ? PRESENTE : [0, 1, 2, 3, 4, 5, 7][Math.floor(Math.random() * 7)];
+      const el = document.createElement('div'); el.className = 'cai' + (novato ? ' dica' : ''); el.style.setProperty('--t', t + 'px');
+      el.dataset.k = k; el.innerHTML = `<img src="img/enfeite-${k}.webp" alt="">`;
+      const x = 8 + Math.random() * (W - t - 16), desvio = (Math.random() - .5) * 70, dur = Math.max(4200, 7600 - rodada * 450) * (.85 + Math.random() * .4);
       campo.appendChild(el);
-      el.animate([{transform:`translate(${x}px,${-t * 1.5}px)`}, {transform:`translate(${x + desvio}px,${H + t * .4}px)`}], {duration:dur, easing:'linear', fill:'forwards'}).onfinish = () => el.remove();
+      el.animate([{transform:`translate(${x}px,${-t * 1.3}px)`}, {transform:`translate(${x + desvio}px,${H + t * .3}px)`}], {duration:dur, easing:'linear', fill:'forwards'}).onfinish = () => el.remove();
     }
-    timer = setTimeout(solta, Math.max(520, 1050 - rodada * 70) * (.7 + Math.random() * .6));
+    timer = setTimeout(solta, Math.max(560, 1100 - rodada * 70) * (.7 + Math.random() * .6));
   }
   function some(el){
     el.dataset.pego = 1; el.getAnimations().forEach(a => a.pause());
-    el.firstElementChild.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(1.55)', opacity:0}], {duration:210, easing:'ease-out', fill:'forwards'}).onfinish = () => el.remove();
+    el.firstElementChild.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(1.7) rotate(20deg)', opacity:0}], {duration:230, easing:'ease-out', fill:'forwards'}).onfinish = () => el.remove();
+  }
+  function voa(x, y, k){   // a estrelinha voa do enfeite até o placar
+    const alvo = est.children[k]; if (!alvo) return;
+    if (menosMov){ alvo.classList.add('on'); return; }
+    const r = alvo.getBoundingClientRect(), e = document.createElement('i'); e.className = 'gui-voa'; tela.appendChild(e);
+    e.animate([{transform:`translate(${x - 22}px,${y - 22}px) scale(1.7) rotate(0deg)`}, {transform:`translate(${r.left + r.width / 2 - 22}px,${r.top + r.height / 2 - 22}px) scale(.6) rotate(360deg)`}],
+      {duration:520, easing:'cubic-bezier(.5,0,.3,1)'}).onfinish = () => { e.remove(); if (pontos > k) alvo.classList.add('on'); };
   }
   function pega(el){
     if (el.dataset.pego || pausa) return;
-    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, presente = el.dataset.tipo === 'presente';
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, k = +el.dataset.k, presente = k === PRESENTE;
     some(el);
-    const cores = presente ? ['#e2b25a', '#fff4d6', '#ff5d6c', '#8be8bd'] : [GRUPOS[+el.dataset.cor].c, '#ffffff', '#e2b25a'];
-    estouro(x, y, {n:presente ? 46 : 22, cores, vel:presente ? 460 : 320, g:520, vida:1, tam:presente ? 6 : 5, tipo:presente ? 'conf' : 'dot', sobe:60});
+    if (novato){ novato = false; campo.querySelectorAll('.dica').forEach(e => e.classList.remove('dica')); }
+    estouro(x, y, {n:presente ? 50 : 24, cores:[...CORES[k], '#ffffff'], vel:presente ? 480 : 340, g:520, vida:1, tam:presente ? 7 : 6, tipo:presente ? 'conf' : 'dot', sobe:70});
     sfx.sino(NOTAS[Math.min(pontos, NOTAS.length - 1)], 0, .2); if (presente) sfx.chegou();
-    vibra(20); dica.hidden = true;
-    marca(presente ? 2 : 1);
-  }
-  function marca(q){
-    pontos = Math.min(META, pontos + q);
-    [...est.children].forEach((e, i) => e.classList.toggle('on', i < pontos));
-    if (pontos >= META && !pausa){ pausa = true; clearTimeout(timer); setTimeout(comemora, 380); }
+    vibra(20); pose('festa', 520); pulinho();
+    voa(x, y, pontos); pontos++;
+    if (presente){ diz(14); diz(3 + pontos, true); } else diz(3 + pontos, true);
+    ocio();
+    if (pontos >= META){ pausa = true; clearTimeout(timer); clearTimeout(ocioT); setTimeout(comemora, 1000); }
   }
   function comemora(){
     if (!aberto) return;
@@ -1402,44 +1455,50 @@ const GUI = (() => {
     const i = rodada % FRASES.length;
     frase.textContent = FRASES[i]; festaEl.hidden = false;
     festaEl.animate([{opacity:0}, {opacity:1}], {duration:260});
-    noel.animate([{transform:'translateY(60vh) rotate(-12deg)'}, {transform:'translateY(0) rotate(6deg)', offset:.6}, {transform:'translateY(4%) rotate(-3deg)', offset:.8}, {transform:'translateY(0) rotate(0deg)'}],
-      {duration:900, easing:'cubic-bezier(.2,.9,.3,1)'});
+    try{ video.currentTime = 0; const p = video.play(); if (p && p.catch) p.catch(() => video.classList.remove('on')); }catch(e){}
     sfx.chegou(); vibra([80, 60, 80, 60, 200]);
-    setTimeout(() => { if (aberto) fala(i + 1, FRASES[i]); }, 350);
-    const cores = ['#e2b25a', '#ff5d6c', '#7fd6ff', '#8be8bd', '#ffffff', '#b8202f'];
-    let k = 0;
+    setTimeout(() => { if (aberto) diz(i + 1); }, 550);
+    const cores = ['#ffd23a', '#ff5d6c', '#7fd6ff', '#8be8bd', '#ffffff', '#c58cff'];
+    let n = 0;
     (function tiro(){
-      if (!aberto) return;
+      if (!aberto || festaEl.hidden) return;
       estouro(innerWidth * (.15 + Math.random() * .7), innerHeight * (.1 + Math.random() * .4), {n:40, cores, vel:440, g:520, vida:1.6, tam:6, tipo:'conf', sobe:150});
-      if (++k < 10) setTimeout(tiro, 430);
+      if (++n < 12) setTimeout(tiro, 430);
     })();
     setTimeout(() => {
       if (!aberto) return;
-      festaEl.hidden = true; rodada++; pontos = 0; pausa = false; marca(0); solta();
-    }, 5400);
+      festaEl.hidden = true; try{ video.pause(); }catch(e){} video.classList.remove('on');
+      rodada++; pontos = 0; pausa = false; [...est.children].forEach(e => e.classList.remove('on'));
+      diz(17); pose('ola', 2200); solta(); ocio(9000);
+    }, 6200);
   }
   function abre(){
     if (aberto) return; aberto = true;
-    pausaAuto(); sfx.init(); musica.init(); baixa(); seguraTela();
-    pontos = 0; rodada = 0; pausa = false; marca(0); dica.hidden = false; festaEl.hidden = true; campo.textContent = '';
+    pausaAuto(); sfx.init(); musica.init(); prepara(); baixa(); seguraTela();
+    try{ video.preload = 'auto'; const p = video.play(); if (p && p.then) p.then(() => { if (festaEl.hidden) video.pause(); }).catch(() => {}); }catch(e){}
+    pontos = 0; rodada = 0; pausa = false; novato = true; chamada = 0; festaEl.hidden = true; campo.textContent = '';
+    [...est.children].forEach(e => e.classList.remove('on'));
     tela.hidden = false; musica.modo('festa', .8); ambiente();
-    setTimeout(() => tenta(0, 'Oi, Guigui! Vamos pegar os enfeites de Natal?', 10), 500);
-    clearTimeout(timer); timer = setTimeout(solta, 1300);
+    pose('ola', 5600);
+    setTimeout(() => tenta(0, 10), 500);
+    clearTimeout(timer); timer = setTimeout(solta, 1600); ocio(10500);
   }
   function fecha(){
-    aberto = false; clearTimeout(timer); campo.textContent = ''; tela.hidden = true;
-    try{ if (tocando) tocando.stop(); }catch(e){} tocando = null;
+    aberto = false; clearTimeout(timer); clearTimeout(ocioT); clearTimeout(poseT); campo.textContent = ''; tela.hidden = true;
+    try{ video.pause(); }catch(e){} video.classList.remove('on');
     try{ speechSynthesis.cancel(); }catch(e){}
-    musica.abaixa(false); musica.modo(state.tenso ? 'tensa' : 'festa', .8); ambiente(); VIDA.agenda(2000);
+    cala(); musica.abaixa(false);
+    if (falas[18]) toca(18);   // despedida, já de volta ao bingo
+    musica.modo(state.tenso ? 'tensa' : 'festa', .8); ambiente(); VIDA.agenda(2000);
   }
   campo.addEventListener('pointerdown', e => { const el = e.target.closest('.cai'); if (el){ e.preventDefault(); pega(el); } });
   // sair pede dois toques, para o dedinho não fechar o jogo sem querer
-  const desarma = () => { clearTimeout(sairT); sairT = null; sair.textContent = 'Sair'; sair.classList.remove('armado'); };
+  const desarma = () => { clearTimeout(sairT); sairT = null; sair.textContent = '✕'; sair.classList.remove('armado'); };
   sair.addEventListener('click', () => {
     if (sairT){ desarma(); fecha(); return; }
-    sair.textContent = 'Sair? Toque de novo'; sair.classList.add('armado'); sairT = setTimeout(desarma, 3000);
+    sair.textContent = 'Sair?'; sair.classList.add('armado'); sairT = setTimeout(desarma, 3000);
   });
-  return {abre, fecha};
+  return {abre, fecha, prepara};
 })();
 
 /* ---------- abertura ---------- */
