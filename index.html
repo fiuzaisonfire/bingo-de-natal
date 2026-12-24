@@ -276,6 +276,40 @@ img.prop{display:block;-webkit-user-drag:none}
 .festa p{font-size:17px;text-wrap:balance}
 .festa .sortear{width:100%}
 
+/* Jogo do Gui: pegar os enfeites que caem (para os pequenos; sem erro, sem perder) */
+.gui{position:fixed;inset:0;z-index:35;overflow:hidden;touch-action:none;
+  background:linear-gradient(rgba(7,19,15,.2),rgba(7,19,15,.62)),var(--noite) url(img/fundo-festa.webp) center/cover}
+.gui-campo{position:absolute;inset:0;z-index:1}
+.gui-topo{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;
+  padding:calc(10px + env(safe-area-inset-top,0px)) 12px 8px;pointer-events:none}
+.gui-sair{pointer-events:auto;min-height:40px;padding:0 14px;border-radius:99px;font-weight:700;font-size:14px;
+  background:rgba(4,12,10,.6);border:1px solid rgba(255,255,255,.14);white-space:nowrap}
+.gui-sair.armado{background:var(--rubi);color:#fff}
+.gui-estrelas{flex:1;display:flex;justify-content:center;gap:3px}
+.gui-estrelas i{width:22px;height:22px;background:rgba(255,255,255,.2);transition:background .2s,transform .3s cubic-bezier(.3,1.5,.5,1);
+  clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%)}
+.gui-estrelas i.on{background:var(--ouro);transform:scale(1.2)}
+.cai{position:absolute;left:0;top:0;width:var(--t);height:var(--t);cursor:pointer;touch-action:none}
+.cai>span{display:block;width:100%;height:100%;position:relative;transform-origin:50% -30%;animation:balanca 2.2s ease-in-out infinite alternate}
+.cai>span::before{content:'';position:absolute;width:130.55%;height:130.55%;left:-15.27%;top:-25.81%;background:var(--img) center/100% 100% no-repeat}
+.cai img{display:block;width:120%;height:120%;margin:-10%;pointer-events:none;-webkit-user-drag:none}
+.e0{--img:url(img/bola-0.webp)}.e1{--img:url(img/bola-1.webp)}.e2{--img:url(img/bola-2.webp)}
+.e3{--img:url(img/bola-3.webp)}.e4{--img:url(img/bola-4.webp)}.e5{--img:url(img/bola-5.webp)}
+@keyframes balanca{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+@keyframes pula{to{transform:translateY(-9px)}}
+.gui-dica{position:absolute;left:0;right:0;bottom:calc(100px + env(safe-area-inset-bottom,0px));z-index:2;text-align:center;pointer-events:none;
+  font-family:var(--display);font-weight:800;font-size:27px;color:var(--marfim);text-shadow:0 2px 10px rgba(0,0,0,.65);animation:pula 1s ease-in-out infinite alternate}
+.gui-ajudante{position:absolute;left:10px;bottom:calc(6px + env(safe-area-inset-bottom,0px));z-index:2;font-size:66px;line-height:1;pointer-events:none;
+  animation:pula 1.4s ease-in-out infinite alternate}
+.gui-festa{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  text-align:center;padding:24px;background:rgba(3,9,7,.6)}
+.gui-festa h2{font-family:var(--display);font-weight:900;font-style:italic;font-size:clamp(46px,14.5vw,82px);line-height:1;color:var(--ouro);
+  text-shadow:0 4px 0 #7a5410,0 14px 26px rgba(0,0,0,.5);text-wrap:balance;animation:bate .7s ease-in-out infinite alternate}
+.noel{font-size:min(50vw,220px);line-height:1.1}
+.gui-entra{width:100%;min-height:56px;border-radius:16px;color:#33210a;background:linear-gradient(180deg,#f6d489,var(--ouro) 60%,#c08f35);
+  border:1px solid rgba(255,240,200,.7);font-family:var(--display);font-weight:800;font-size:20px}
+.gui-entra:disabled{filter:saturate(.4) brightness(.8)}
+
 /* abertura */
 .abre{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;
   background:linear-gradient(rgba(7,19,15,.3),rgba(7,19,15,.78)),var(--noite) url(img/fundo-festa.webp) center/cover;transition:opacity .5s,transform .5s}
@@ -383,6 +417,7 @@ img.prop{display:block;-webkit-user-drag:none}
     <div class="linha"><span>Sortear sozinho</span><div class="seg" id="opAuto"><button data-v="0">Não</button><button data-v="8">8 s</button><button data-v="15">15 s</button><button data-v="25">25 s</button></div></div>
     <div class="linha"><span>As cartelas vão até</span><div class="seg" id="opMax"><button data-v="75">75</button><button data-v="90">90</button></div></div>
     <p class="nota" id="notaMax" hidden>Para trocar entre 75 e 90, comece um novo jogo.</p>
+    <button class="largo" id="opGui">🎅 Jogo do Gui</button>
     <button class="largo" id="opTela">Tela cheia</button>
     <button class="largo perigo" id="opNovo">Novo jogo</button>
   </div>
@@ -410,6 +445,21 @@ img.prop{display:block;-webkit-user-drag:none}
   </div>
 </div>
 
+<!-- Jogo do Gui -->
+<div class="gui" id="gui" hidden>
+  <div class="gui-campo" id="guiCampo"></div>
+  <div class="gui-topo">
+    <button class="gui-sair" id="guiSair">Sair</button>
+    <div class="gui-estrelas" id="guiEstrelas" aria-label="Enfeites pegos"></div>
+  </div>
+  <p class="gui-dica" id="guiDica">Toque nos enfeites!</p>
+  <div class="gui-ajudante" aria-hidden="true">🎅</div>
+  <div class="gui-festa" id="guiFesta" hidden>
+    <h2 id="guiFrase"></h2>
+    <div class="noel" id="guiNoel" aria-hidden="true">🎅</div>
+  </div>
+</div>
+
 <!-- abertura -->
 <div class="abre" id="abre">
   <div class="abre-miolo">
@@ -419,6 +469,7 @@ img.prop{display:block;-webkit-user-drag:none}
     <div class="abre-max" id="abreMax"><span>As cartelas vão até</span><div class="seg" id="segInicio"><button data-v="75">75</button><button data-v="90">90</button></div></div>
     <button class="sortear" id="abreVai" disabled>Carregando…</button>
     <button class="fantasma" id="abreNovo" hidden>Novo jogo</button>
+    <button class="gui-entra" id="abreGui" disabled>🎅 Jogo do Gui</button>
     <div class="abre-barra" id="abreBarra"><i id="abreProg"></i></div>
     <p class="nota">Deixe o volume alto e o celular fora do silencioso.</p>
   </div>
@@ -1154,6 +1205,7 @@ async function revela(n, rapido){
 /* ---------- vida na tela do globo (pequenas animações enquanto se espera a próxima bola) ---------- */
 function ambiente(){   // neve leve caindo (ou brasas subindo, na reta final) sempre que a tela do globo está à vista
   if (!rv.hidden) return;
+  if (!$('gui').hidden){ FX.amb = menosMov ? null : 'neve'; FX.taxa = 5; FX.lim = 0; if (FX.amb) FX.vai(); return; }
   const livre = comecou && !menosMov && $('menu').hidden && $('conferir').hidden;
   FX.amb = livre ? (state.tenso ? 'brasa' : 'neve') : null; FX.taxa = 6;
   const o = G.geo(); FX.lim = o.y + o.R * 1.8;
@@ -1161,7 +1213,7 @@ function ambiente(){   // neve leve caindo (ou brasas subindo, na reta final) se
 }
 const VIDA = {
   t:null, ult:'',
-  livre(){ return comecou && !ocupado && !menosMov && document.visibilityState === 'visible' && rv.hidden && $('reta').hidden && ['menu', 'conferir', 'festa'].every(id => $(id).hidden); },
+  livre(){ return comecou && !ocupado && !menosMov && document.visibilityState === 'visible' && rv.hidden && $('reta').hidden && ['menu', 'conferir', 'festa', 'gui'].every(id => $(id).hidden); },
   agenda(ms){ clearTimeout(this.t); this.t = setTimeout(() => this.roda(), ms || 3600 + Math.random() * 4200); },
   roda(){
     if (this.livre()){
@@ -1276,6 +1328,120 @@ function festa(tipo){
 }
 function fechaFesta(){ clearInterval(festaTimer); fecha('festa'); musica.modo(state.tenso ? 'tensa' : 'festa', 1); }
 
+/* ---------- Jogo do Gui: pegar os enfeites que caem, com o Papai Noel dando os parabéns ---------- */
+const GUI = (() => {
+  const tela = $('gui'), campo = $('guiCampo'), est = $('guiEstrelas'), festaEl = $('guiFesta'), frase = $('guiFrase'), noel = $('guiNoel'), dica = $('guiDica'), sair = $('guiSair');
+  const META = 10, FRASES = ['Parabéns, Guigui!', 'Arrasou, Guilherme!', 'Feliz Natal, Gui!'];
+  const NOTAS = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.5, 1567.98, 1760];
+  const falas = {};
+  let aberto = false, pontos = 0, rodada = 0, timer = null, pausa = false, baixou = false, tocando = null, sairT = null;
+  est.innerHTML = '<i></i>'.repeat(META);
+
+  function baixa(){   // falas gravadas do Papai Noel: 0 convite, 1 parabéns, 2 arrasou, 3 feliz natal
+    if (baixou) return; baixou = true;
+    for (let i = 0; i < 4; i++){
+      try{ fetch(`audio/noel-${i}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).then(ab => ab && sfx.ac ? musica.decodifica(ab) : null).then(b => { if (b) falas[i] = b; }).catch(() => {}); }catch(e){}
+    }
+  }
+  function fala(i, texto){
+    const b = falas[i];
+    if (b && sfx.ac && sfx.out){
+      try{ if (tocando) tocando.stop(); }catch(e){}
+      const n = sfx.ac.createBufferSource(), g = sfx.ac.createGain(); g.gain.value = 1.3; n.buffer = b; n.connect(g); g.connect(sfx.out);
+      musica.abaixa(true); n.onended = () => { if (tocando === n){ tocando = null; musica.abaixa(false); } };
+      n.start(); tocando = n; return;
+    }
+    // sem a gravação: a voz do aparelho, mais grave
+    if (!('speechSynthesis' in window)) return;
+    try{
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance('Ho, ho, ho! ' + texto); u.lang = 'pt-BR'; u.pitch = .55; u.rate = .9;
+      const vs = speechSynthesis.getVoices(), v = vs.find(v => /^pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang)); if (v) u.voice = v;
+      const solta = () => musica.abaixa(false); u.onend = solta; u.onerror = solta; setTimeout(solta, 6000);
+      musica.abaixa(true); speechSynthesis.speak(u);
+    }catch(e){}
+  }
+  // espera a gravação carregar por até 2,5 s antes de cair na voz do aparelho
+  function tenta(i, texto, n){ if (!aberto) return; if (falas[i] || n <= 0) fala(i, texto); else setTimeout(() => tenta(i, texto, n - 1), 250); }
+
+  function solta(){
+    if (!aberto || pausa) return;
+    if (campo.childElementCount < 7){
+      const W = innerWidth, H = innerHeight, t = Math.round(Math.min(118, Math.max(86, W * .26)));
+      const el = document.createElement('div'); el.className = 'cai'; el.style.setProperty('--t', t + 'px');
+      if (Math.random() < .13 && pontos > 1){ el.dataset.tipo = 'presente'; el.innerHTML = '<img src="img/presente.webp" alt="">'; }
+      else { el.dataset.tipo = 'bola'; el.dataset.cor = Math.floor(Math.random() * 6); el.innerHTML = `<span class="e${el.dataset.cor}"></span>`; }
+      const x = 8 + Math.random() * (W - t - 16), desvio = (Math.random() - .5) * 70, dur = Math.max(3800, 7000 - rodada * 450) * (.85 + Math.random() * .4);
+      campo.appendChild(el);
+      el.animate([{transform:`translate(${x}px,${-t * 1.5}px)`}, {transform:`translate(${x + desvio}px,${H + t * .4}px)`}], {duration:dur, easing:'linear', fill:'forwards'}).onfinish = () => el.remove();
+    }
+    timer = setTimeout(solta, Math.max(520, 1050 - rodada * 70) * (.7 + Math.random() * .6));
+  }
+  function some(el){
+    el.dataset.pego = 1; el.getAnimations().forEach(a => a.pause());
+    el.firstElementChild.animate([{transform:'scale(1)', opacity:1}, {transform:'scale(1.55)', opacity:0}], {duration:210, easing:'ease-out', fill:'forwards'}).onfinish = () => el.remove();
+  }
+  function pega(el){
+    if (el.dataset.pego || pausa) return;
+    const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2, presente = el.dataset.tipo === 'presente';
+    some(el);
+    const cores = presente ? ['#e2b25a', '#fff4d6', '#ff5d6c', '#8be8bd'] : [GRUPOS[+el.dataset.cor].c, '#ffffff', '#e2b25a'];
+    estouro(x, y, {n:presente ? 46 : 22, cores, vel:presente ? 460 : 320, g:520, vida:1, tam:presente ? 6 : 5, tipo:presente ? 'conf' : 'dot', sobe:60});
+    sfx.sino(NOTAS[Math.min(pontos, NOTAS.length - 1)], 0, .2); if (presente) sfx.chegou();
+    vibra(20); dica.hidden = true;
+    marca(presente ? 2 : 1);
+  }
+  function marca(q){
+    pontos = Math.min(META, pontos + q);
+    [...est.children].forEach((e, i) => e.classList.toggle('on', i < pontos));
+    if (pontos >= META && !pausa){ pausa = true; clearTimeout(timer); setTimeout(comemora, 380); }
+  }
+  function comemora(){
+    if (!aberto) return;
+    [...campo.children].forEach((el, i) => { if (!el.dataset.pego) setTimeout(() => { if (el.isConnected) some(el); }, i * 70); });
+    const i = rodada % FRASES.length;
+    frase.textContent = FRASES[i]; festaEl.hidden = false;
+    festaEl.animate([{opacity:0}, {opacity:1}], {duration:260});
+    noel.animate([{transform:'translateY(60vh) rotate(-12deg)'}, {transform:'translateY(0) rotate(6deg)', offset:.6}, {transform:'translateY(4%) rotate(-3deg)', offset:.8}, {transform:'translateY(0) rotate(0deg)'}],
+      {duration:900, easing:'cubic-bezier(.2,.9,.3,1)'});
+    sfx.chegou(); vibra([80, 60, 80, 60, 200]);
+    setTimeout(() => { if (aberto) fala(i + 1, FRASES[i]); }, 350);
+    const cores = ['#e2b25a', '#ff5d6c', '#7fd6ff', '#8be8bd', '#ffffff', '#b8202f'];
+    let k = 0;
+    (function tiro(){
+      if (!aberto) return;
+      estouro(innerWidth * (.15 + Math.random() * .7), innerHeight * (.1 + Math.random() * .4), {n:40, cores, vel:440, g:520, vida:1.6, tam:6, tipo:'conf', sobe:150});
+      if (++k < 10) setTimeout(tiro, 430);
+    })();
+    setTimeout(() => {
+      if (!aberto) return;
+      festaEl.hidden = true; rodada++; pontos = 0; pausa = false; marca(0); solta();
+    }, 5400);
+  }
+  function abre(){
+    if (aberto) return; aberto = true;
+    pausaAuto(); sfx.init(); musica.init(); baixa(); seguraTela();
+    pontos = 0; rodada = 0; pausa = false; marca(0); dica.hidden = false; festaEl.hidden = true; campo.textContent = '';
+    tela.hidden = false; musica.modo('festa', .8); ambiente();
+    setTimeout(() => tenta(0, 'Oi, Guigui! Vamos pegar os enfeites de Natal?', 10), 500);
+    clearTimeout(timer); timer = setTimeout(solta, 1300);
+  }
+  function fecha(){
+    aberto = false; clearTimeout(timer); campo.textContent = ''; tela.hidden = true;
+    try{ if (tocando) tocando.stop(); }catch(e){} tocando = null;
+    try{ speechSynthesis.cancel(); }catch(e){}
+    musica.abaixa(false); musica.modo(state.tenso ? 'tensa' : 'festa', .8); ambiente(); VIDA.agenda(2000);
+  }
+  campo.addEventListener('pointerdown', e => { const el = e.target.closest('.cai'); if (el){ e.preventDefault(); pega(el); } });
+  // sair pede dois toques, para o dedinho não fechar o jogo sem querer
+  const desarma = () => { clearTimeout(sairT); sairT = null; sair.textContent = 'Sair'; sair.classList.remove('armado'); };
+  sair.addEventListener('click', () => {
+    if (sairT){ desarma(); fecha(); return; }
+    sair.textContent = 'Sair? Toque de novo'; sair.classList.add('armado'); sairT = setTimeout(desarma, 3000);
+  });
+  return {abre, fecha};
+})();
+
 /* ---------- abertura ---------- */
 let pronto = false;
 function renderAbre(){
@@ -1283,7 +1449,7 @@ function renderAbre(){
   $('abreMax').hidden = q > 0; $('abreNovo').hidden = !q;
   for (const b of $('segInicio').children) b.setAttribute('aria-pressed', +b.dataset.v === state.max);
   const b = $('abreVai');
-  b.disabled = !pronto;
+  b.disabled = !pronto; $('abreGui').disabled = !pronto;
   b.textContent = !pronto ? 'Carregando…' : q ? `Continuar · ${q} ${q === 1 ? 'bola' : 'bolas'}` : 'Começar';
 }
 function comeca(){
@@ -1333,6 +1499,8 @@ duasEtapas($('abreNovo'), () => `Apagar os ${state.drawn.length} números? Toque
 $('ftSegue').addEventListener('click', fechaFesta);
 $('ftConferir').addEventListener('click', () => { fechaFesta(); renderConferir(); abre('conferir'); });
 $('abreVai').addEventListener('click', comeca);
+$('abreGui').addEventListener('click', () => { comeca(); GUI.abre(); });
+$('opGui').addEventListener('click', () => { fecha('menu'); GUI.abre(); });
 $('segInicio').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || state.drawn.length || +b.dataset.v === state.max) return; novoJogo(+b.dataset.v); });
 const telaCheia = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
 if (!telaCheia) $('opTela').hidden = true;
@@ -1342,7 +1510,7 @@ $('opTela').addEventListener('click', async () => {
 addEventListener('keydown', e => {
   if (e.key === 'Escape'){ for (const id of ['menu', 'conferir']) fecha(id); if (!$('festa').hidden) fechaFesta(); return; }
   if (e.key !== ' ' || e.target.closest('button')) return;
-  if (!comecou || !$('menu').hidden || !$('conferir').hidden || !$('festa').hidden) return;
+  if (!comecou || !$('menu').hidden || !$('conferir').hidden || !$('festa').hidden || !$('gui').hidden) return;
   e.preventDefault();
   if (saiRevela) saiRevela('painel'); else if (!autoTimer) sortear();
 });
