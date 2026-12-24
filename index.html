@@ -606,6 +606,19 @@ const sfx = {
       }catch(e){}
     }
     if (this.ac && this.ac.state === 'suspended') this.ac.resume().catch(()=>{});
+    this.destrava();
+  },
+  // iPhone e iPad: com a chave lateral no silencioso, o som da página some. Um áudio comum tocando em silêncio
+  // põe a sessão em "reprodução", e aí música, efeitos e falas saem mesmo com a chave no silencioso.
+  mudo:null,
+  destrava(){
+    try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    const maca = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (!maca) return;
+    try{
+      if (!this.mudo){ const a = this.mudo = new Audio('audio/silencio.wav'); a.loop = true; a.preload = 'auto'; a.setAttribute('playsinline', ''); a.setAttribute('x-webkit-airplay', 'deny'); }
+      if (this.mudo.paused){ const p = this.mudo.play(); if (p && p.catch) p.catch(() => {}); }
+    }catch(e){}
   },
   get on(){ return state.som && this.ac && this.out; },
   // sons presos a uma cena passam por um barramento que dá para calar (quem pula a cena não ouve o resto)
