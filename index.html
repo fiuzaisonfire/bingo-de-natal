@@ -68,14 +68,38 @@ body.tenso .conta{color:#ffc9a6;border-color:rgba(255,150,110,.45)}
 .icone.off .risco{display:block}
 
 /* globo */
-.globo{flex:1 1 0;min-height:150px;position:relative}
-.globo canvas{position:absolute;left:0;top:0;width:100%;height:calc(100% + 40px);display:block;cursor:pointer;
-  -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent);
-  transition:filter 1.2s}
-body.tenso .globo canvas{filter:brightness(.8) saturate(.82)}
+.globo{flex:1 1 0;min-height:150px;position:relative;clip-path:inset(0 0 -60px 0)}
+/* o globo é uma foto parada; só as bolas são desenhadas a cada quadro, num canvas do tamanho da esfera */
+.g-cena{position:absolute;left:0;top:0;will-change:transform;cursor:pointer}
+.g-cena>*{position:absolute}
+.g-foto{inset:0;width:100%;height:100%;-webkit-user-drag:none}
+.g-cena canvas{display:block}
+.g-vidro{border-radius:50%;overflow:hidden;mix-blend-mode:screen;pointer-events:none}
+.g-vidro img{position:absolute;left:50%;top:50%;max-width:none;transform:translate(-50%,-50%)}
+.g-brilho{border-radius:50%;overflow:hidden;pointer-events:none}
+.g-brilho i{position:absolute;top:-20%;left:0;width:30%;height:140%;opacity:0;
+  background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.3),rgba(255,255,255,0))}
+.g-escuro{inset:0;pointer-events:none;opacity:0;transition:opacity 1.2s;
+  background:radial-gradient(circle at 50% 44%,rgba(10,2,3,.36) 0,rgba(10,2,3,.36) 34%,rgba(10,2,3,0) 62%)}
+body.tenso .g-escuro{opacity:1}
+
+/* vida na tela do globo: brilhos, luzes e estrela cadente enquanto se espera a próxima bola */
+.vida{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pisca{position:absolute;width:var(--s);height:var(--s);background:#fff1cf;opacity:0;
+  clip-path:polygon(50% 0,57% 43%,100% 50%,57% 57%,50% 100%,43% 57%,0 50%,43% 43%);
+  animation:pisca var(--t) ease-in-out var(--d) infinite}
+@keyframes pisca{0%,55%,100%{opacity:0;transform:scale(.2) rotate(-20deg)}28%{opacity:.95;transform:scale(1) rotate(25deg)}}
+body.tenso .pisca{background:#ffc98a}
+.luz{position:absolute;width:var(--s);height:var(--s);border-radius:50%;opacity:0;
+  background:radial-gradient(circle,rgba(255,214,150,.5) 0,rgba(255,196,110,.28) 45%,rgba(255,190,100,0) 70%);
+  animation:luz var(--t) ease-in-out var(--d) infinite}
+@keyframes luz{0%,100%{opacity:0}50%{opacity:1}}
+.estrela{position:absolute;left:0;top:0;width:120px;height:2px;border-radius:2px;opacity:0;
+  background:linear-gradient(90deg,rgba(255,246,220,0),#fff6dc)}
+.estrela::after{content:'';position:absolute;right:-3px;top:-2px;width:6px;height:6px;border-radius:50%;background:#fffdf2}
 
 /* faixa das últimas bolas */
-.faixa{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 16px 8px;min-height:84px}
+.faixa{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 16px 8px;height:92px}
 .grupo{display:flex;flex-direction:column;gap:4px}
 .grupo>span{font-size:11px;font-weight:700;letter-spacing:.9px;text-transform:uppercase;color:rgba(243,234,214,.62)}
 .grupo.dir{align-items:flex-end}
@@ -85,7 +109,7 @@ body.tenso .globo canvas{filter:brightness(.8) saturate(.82)}
   display:grid;place-content:center;justify-items:center;color:var(--tinta);font-family:var(--display);line-height:.9;
   box-shadow:0 4px 9px rgba(0,0,0,.5);
 }
-.bola::before,.bigball::before{content:'';position:absolute;width:130.55%;height:130.55%;left:-15.27%;top:-25.81%;
+.bola::before{content:'';position:absolute;width:130.55%;height:130.55%;left:-15.27%;top:-25.81%;
   background:var(--img) center/100% 100% no-repeat}
 .bola b,.bola small{position:relative}
 .bola b{font-weight:800;font-size:calc(var(--s)*.37);font-variant-numeric:lining-nums tabular-nums;transform:translateY(-4%)}
@@ -94,8 +118,8 @@ body.tenso .globo canvas{filter:brightness(.8) saturate(.82)}
 .bola.atual small{display:block;font-weight:800;font-size:calc(var(--s)*.15);color:var(--ct);transform:translateY(-10%)}
 .antes .bola:nth-child(n+3){opacity:.82}
 .antes .bola:nth-child(n+5){opacity:.62}
-.g0{--img:url(img/bola-0.webp)}.g1{--img:url(img/bola-1.webp)}.g2{--img:url(img/bola-2.webp)}
-.g3{--img:url(img/bola-3.webp)}.g4{--img:url(img/bola-4.webp)}.g5{--img:url(img/bola-5.webp)}
+.g0{--img:url(img/bolinha-0.webp)}.g1{--img:url(img/bolinha-1.webp)}.g2{--img:url(img/bolinha-2.webp)}
+.g3{--img:url(img/bolinha-3.webp)}.g4{--img:url(img/bolinha-4.webp)}.g5{--img:url(img/bolinha-5.webp)}
 .inicio{flex:1;align-self:center;text-align:center;font-size:15px;color:rgba(243,234,214,.8)}
 
 /* controle segmentado */
@@ -105,8 +129,8 @@ body.tenso .globo canvas{filter:brightness(.8) saturate(.82)}
 .seg button:disabled{opacity:.4}
 
 /* painel */
-.painel-box{position:relative;margin:0 10px;padding:8px 8px 9px;border-radius:18px;background:rgba(4,12,10,.6);
-  border:1px solid rgba(255,255,255,.09);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+.painel-box{position:relative;margin:0 10px;padding:8px 8px 9px;border-radius:18px;background:rgba(4,12,10,.74);
+  border:1px solid rgba(255,255,255,.09)}
 .painel{display:grid;gap:2px;grid-template-columns:20px repeat(15,minmax(0,1fr));cursor:pointer}
 .painel.sem-letra{grid-template-columns:repeat(15,minmax(0,1fr))}
 .painel .l{font-family:var(--display);font-weight:800;font-size:16px;color:var(--cb);display:grid;place-items:center}
@@ -125,10 +149,11 @@ body.tenso .globo canvas{filter:brightness(.8) saturate(.82)}
 .chip{min-height:46px;border-radius:14px;font-weight:700;font-size:15px;background:rgba(4,12,10,.55);
   border:1px solid rgba(255,255,255,.13);transition:transform .08s,background .3s,border-color .3s,color .3s}
 .chip:active{transform:scale(.96)}
-.chip.reta{color:#ffb8a8;border-color:rgba(255,120,110,.4)}
-.chip.reta[aria-pressed="true"]{background:linear-gradient(180deg,#a21c2a,#6f0f1a);color:#fff;border-color:rgba(255,190,160,.6);
+.chip.reta{position:relative;color:#ffb8a8;border-color:rgba(255,120,110,.4)}
+.chip.reta[aria-pressed="true"]{background:linear-gradient(180deg,#a21c2a,#6f0f1a);color:#fff;border-color:rgba(255,190,160,.6)}
+.chip.reta[aria-pressed="true"]::after{content:'';position:absolute;inset:-4px;border-radius:18px;border:3px solid rgba(255,90,70,.42);
   animation:brasa 1.5s ease-in-out infinite}
-@keyframes brasa{50%{box-shadow:0 0 0 3px rgba(255,90,70,.28)}}
+@keyframes brasa{0%,100%{opacity:0}50%{opacity:1}}
 .chip.ch-linha{color:var(--marfim);border-color:rgba(243,234,214,.45)}
 .chip.bingo{color:#33210a;background:linear-gradient(180deg,#f6d489,var(--ouro) 60%,#c08f35);border-color:rgba(255,240,200,.7);
   font-family:var(--display);font-weight:800;font-size:17px}
@@ -155,9 +180,7 @@ body.tenso .barra .sortear{background:linear-gradient(180deg,#b3202c,#7a0f1a 55%
              #0a0203 url(img/fundo-tenso.webp) center bottom/cover}
 .reveal.on .rv-bg{opacity:1}
 .raios{position:absolute;left:50%;top:44%;width:220vmax;height:220vmax;margin:-110vmax 0 0 -110vmax;opacity:0;transition:opacity .5s;
-  background:repeating-conic-gradient(from 0deg,rgba(255,236,196,.075) 0 9deg,transparent 9deg 18deg);
-  -webkit-mask-image:radial-gradient(circle,#000 0,transparent 58%);mask-image:radial-gradient(circle,#000 0,transparent 58%);
-  animation:gira 40s linear infinite}
+  will-change:transform;animation:gira 40s linear infinite}
 .reveal.landed .raios{opacity:1}
 @keyframes gira{to{transform:rotate(360deg)}}
 .rv-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .45s;z-index:1;pointer-events:none}
@@ -176,8 +199,10 @@ body.tenso .barra .sortear{background:linear-gradient(180deg,#b3202c,#7a0f1a 55%
   display:flex;align-items:flex-end;justify-content:center;transform-origin:50% 0;position:relative}
 .cord{position:absolute;left:50%;top:0;bottom:calc(var(--bb)*1.2);width:3px;margin-left:-1.5px;opacity:0;
   background:linear-gradient(90deg,#8a611c,#f6dc9a,#8a611c)}
-.bigball{width:var(--bb);height:var(--bb);position:relative;opacity:0;display:grid;place-items:center;
-  filter:drop-shadow(0 26px 30px rgba(0,0,0,.55))}
+.bigball{width:var(--bb);height:var(--bb);position:relative;opacity:0;display:grid;place-items:center}
+.bigball canvas{position:absolute;width:130.55%;height:130.55%;left:-15.27%;top:-25.81%}
+.bigball::after{content:'';position:absolute;left:4%;right:4%;bottom:-17%;height:24%;z-index:-1;
+  background:radial-gradient(ellipse,rgba(0,0,0,.5) 0,rgba(0,0,0,.22) 40%,rgba(0,0,0,0) 70%)}
 .reveal.landed .bigball{opacity:1}
 .bigball .disc{position:relative;width:60%;height:60%;display:grid;place-content:center;justify-items:center;
   transform:translate(-.6%,-2.6%);color:var(--tinta);font-family:var(--display)}
@@ -185,8 +210,8 @@ body.tenso .barra .sortear{background:linear-gradient(180deg,#b3202c,#7a0f1a 55%
 .bigball b{font-weight:800;font-size:calc(var(--bb)*.36);line-height:.92;font-variant-numeric:lining-nums tabular-nums}
 .prop{opacity:0;pointer-events:none}
 img.prop{display:block;-webkit-user-drag:none}
-.gift{width:calc(var(--bb)*1.08);height:calc(var(--bb)*1.08);filter:drop-shadow(0 22px 26px rgba(0,0,0,.5))}
-.snowball{width:calc(var(--bb)*1.2);height:calc(var(--bb)*1.2);filter:drop-shadow(0 18px 24px rgba(0,0,0,.45))}
+.gift{width:calc(var(--bb)*1.08);height:calc(var(--bb)*1.08)}
+.snowball{width:calc(var(--bb)*1.2);height:calc(var(--bb)*1.2)}
 .rocket{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle,#fff6d8 0,#ffe9b0 18%,rgba(255,205,110,.55) 36%,transparent 68%)}
 .apelido{text-align:center;font-family:var(--display);font-weight:700;font-style:italic;font-size:clamp(22px,6.4vw,30px);color:var(--ouro);
   min-height:40px;line-height:1.1;text-wrap:balance;opacity:0;transition:opacity .3s;text-shadow:0 2px 10px rgba(0,0,0,.6)}
@@ -209,8 +234,7 @@ img.prop{display:block;-webkit-user-drag:none}
 .reta-card p{font-size:17px;color:rgba(255,236,214,.8);text-wrap:balance}
 
 /* folhas (ajustes, conferir, festa) */
-.folha{position:fixed;inset:0;z-index:30;background:rgba(3,9,7,.66);display:flex;align-items:flex-end;justify-content:center;
-  -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.folha{position:fixed;inset:0;z-index:30;background:rgba(3,9,7,.8);display:flex;align-items:flex-end;justify-content:center}
 .cartao{width:100%;max-width:560px;max-height:100%;overflow-y:auto;background:#0f2a22;border-radius:26px 26px 0 0;
   border-top:1px solid rgba(255,255,255,.12);
   padding:10px 16px calc(18px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;gap:12px;
@@ -269,7 +293,8 @@ img.prop{display:block;-webkit-user-drag:none}
 .abre-barra i{display:block;height:100%;width:0;background:var(--ouro);transition:width .25s}
 
 @media (prefers-reduced-motion:reduce){
-  .painel .n.ult,.raios,.festa h2,.abre-icone,.chip.reta[aria-pressed="true"],.cartao{animation:none}
+  .painel .n.ult,.raios,.festa h2,.abre-icone,.chip.reta[aria-pressed="true"]::after,.cartao{animation:none}
+  .vida{display:none}
 }
 </style>
 </head>
@@ -290,7 +315,14 @@ img.prop{display:block;-webkit-user-drag:none}
   </header>
 
   <div class="globo" id="globoBox">
-    <canvas id="globo" role="button" tabindex="0" aria-label="Globo. Toque para sortear uma bola"></canvas>
+    <div class="g-cena" id="gCena">
+      <img class="g-foto" src="img/globo.webp" alt="">
+      <canvas id="globo" role="button" tabindex="0" aria-label="Globo. Toque para sortear uma bola"></canvas>
+      <div class="g-vidro" id="gVidro"><img src="img/vidro.webp" alt=""></div>
+      <div class="g-brilho" id="gBrilho"><i></i></div>
+      <div class="g-escuro"></div>
+    </div>
+    <div class="vida" id="vida"><i class="estrela" id="estrela"></i></div>
   </div>
 
   <section class="faixa" id="faixa" aria-live="polite"></section>
@@ -313,7 +345,7 @@ img.prop{display:block;-webkit-user-drag:none}
 <!-- transição de cada bola -->
 <div class="reveal" id="reveal" hidden>
   <div class="rv-bg"></div>
-  <div class="raios"></div>
+  <canvas class="raios" id="raios" width="640" height="640"></canvas>
   <div class="rv-flash" id="rvFlash"></div>
   <p class="rv-pular">Toque para pular</p>
   <p class="ordem" id="rvOrdem"></p>
@@ -323,13 +355,13 @@ img.prop{display:block;-webkit-user-drag:none}
     <div class="prop rocket" id="rocket"></div>
     <div class="swing" id="swing">
       <i class="cord" id="cord"></i>
-      <div class="bigball g0" id="bigball"><div class="disc"><small id="bbLetra"></small><b id="bbNum"></b></div></div>
+      <div class="bigball g0" id="bigball"><canvas id="bbCv" width="760" height="760"></canvas><div class="disc"><small id="bbLetra"></small><b id="bbNum"></b></div></div>
     </div>
   </div>
   <p class="apelido" id="rvApelido"></p>
   <div class="rv-acoes">
-    <button class="sortear" id="rvProx">Próxima bola</button>
-    <button class="fantasma" id="rvPainel">Ver o painel</button>
+    <button class="sortear" id="rvPainel">Voltar ao globo</button>
+    <button class="fantasma" id="rvProx">Sortear a próxima</button>
   </div>
 </div>
 
@@ -469,21 +501,29 @@ function carregaImg(src){ return new Promise(res => { const i = new Image(); i.o
 async function carregaTudo(prog){
   const lista = [['globo','img/globo.webp'], ['vidro','img/vidro.webp'], ['presente','img/presente.webp'], ['neve','img/neve.webp'],
     ['fundoFesta','img/fundo-festa.webp'], ['fundoTenso','img/fundo-tenso.webp']];
-  for (let k = 0; k < 6; k++) lista.push(['bola' + k, `img/bola-${k}.webp`]);
+  for (let k = 0; k < 6; k++) lista.push(['bola' + k, `img/bola-${k}.webp`], ['mini' + k, `img/bolinha-${k}.webp`]);
   let feitos = 0;
   await Promise.all(lista.map(async ([nome, src]) => { IMG[nome] = await carregaImg(src); prog(++feitos / lista.length); }));
 }
 
 /* ---------- efeitos sonoros ---------- */
 const sfx = {
-  ac:null, nb:null, cena:null,
+  ac:null, out:null, nb:null, cena:null,
   init(){
-    if (!this.ac){ try{ this.ac = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){} }
+    if (!this.ac){
+      try{
+        const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)();
+        // tudo passa por um limitador: música, efeitos e batidas somados não estouram o alto-falante
+        const lim = ac.createDynamicsCompressor();
+        lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .2;
+        this.out = ac.createGain(); this.out.gain.value = .9; this.out.connect(lim); lim.connect(ac.destination);
+      }catch(e){}
+    }
     if (this.ac && this.ac.state === 'suspended') this.ac.resume().catch(()=>{});
   },
-  get on(){ return state.som && this.ac; },
+  get on(){ return state.som && this.ac && this.out; },
   // sons presos a uma cena passam por um barramento que dá para calar (quem pula a cena não ouve o resto)
-  novaCena(){ if (!this.ac) return; this.cena = this.ac.createGain(); this.cena.connect(this.ac.destination); },
+  novaCena(){ if (!this.ac || !this.out) return; this.cena = this.ac.createGain(); this.cena.connect(this.out); },
   calaCena(){ if (this.cena && this.ac){ try{ this.cena.gain.setTargetAtTime(0, this.ac.currentTime, .05); }catch(e){} this.cena = null; } },
   tom(f, quando, dur, o){
     if (!this.on) return; o = o || {};
@@ -492,7 +532,7 @@ const sfx = {
     osc.type = o.tipo || 'sine'; osc.frequency.setValueAtTime(f, t);
     if (o.ate) osc.frequency.exponentialRampToValueAtTime(o.ate, t + dur);
     g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (o.ataque || .012)); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    osc.connect(g); g.connect(o.cena && this.cena ? this.cena : ac.destination); osc.start(t); osc.stop(t + dur + .05);
+    osc.connect(g); g.connect(o.cena && this.cena ? this.cena : this.out); osc.start(t); osc.stop(t + dur + .05);
   },
   ruido(quando, dur, freq, q, vol, cena){
     if (!this.on) return; const ac = this.ac;
@@ -500,28 +540,29 @@ const sfx = {
     const t = ac.currentTime + quando, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
     s.buffer = this.nb; s.loop = true; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q;
     g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-    s.connect(f); f.connect(g); g.connect(cena && this.cena ? this.cena : ac.destination); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+    s.connect(f); f.connect(g); g.connect(cena && this.cena ? this.cena : this.out); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
   },
   sino(f, quando, vol){ vol = vol || .2; this.tom(f, quando, 1.3, {vol}); this.tom(f * 2.76, quando, .5, {vol:vol * .3}); this.tom(f * 5.4, quando, .25, {vol:vol * .12}); },
-  chacoalha(seg){ for (let t = 0; t < seg; t += .03 + Math.random() * .05) this.ruido(t, .035, 1600 + Math.random() * 2600, 3, .09 + Math.random() * .1); },
+  // bolinhas batendo no vidro: estalos curtos e afinados (ruído branco soava como chiado)
+  chacoalha(seg){ for (let t = 0; t < seg; t += .035 + Math.random() * .06) this.tom(1500 + Math.random() * 2200, t, .04, {tipo:'triangle', vol:.025 + Math.random() * .04, ataque:.002}); },
   tic(){ this.tom(1250, 0, .05, {tipo:'square', vol:.05}); },
-  baque(){ this.tom(150, 0, .3, {vol:.5, ate:45}); this.ruido(0, .09, 320, 1, .3); },
+  baque(){ this.tom(160, 0, .3, {vol:.38, ate:60}); this.ruido(0, .09, 320, 1, .2); },
   estalo(){ this.tom(480, 0, .13, {vol:.22, ate:1500}); },
   sopro(dur){ this.ruido(0, dur || .8, 900, .7, .2); },
   assobio(dur){ this.tom(480, 0, dur || .7, {vol:.11, ate:2300}); },
-  estrondo(q){ this.ruido(q||0, .55, 190, .6, .5); this.tom(95, q||0, .5, {vol:.4, ate:40}); },
+  estrondo(q){ this.ruido(q||0, .55, 200, .6, .34); this.tom(110, q||0, .5, {vol:.3, ate:55}); },
   chegou(){ [1046.5, 1318.5, 1568, 2093].forEach((f, i) => this.sino(f, i * .09, .15)); },
   // batida de coração: acelera um pouco até o fim
   coracao(seg, bpm){
     let t = 0, passo = 60 / bpm;
     while (t < seg){
-      this.tom(120, t, .17, {vol:.55, ate:48, cena:true}); this.ruido(t, .05, 180, .8, .22, true);
-      this.tom(105, t + .19, .15, {vol:.36, ate:44, cena:true}); this.ruido(t + .19, .04, 160, .8, .13, true);
+      this.tom(150, t, .17, {vol:.42, ate:62, cena:true}); this.ruido(t, .05, 200, .8, .14, true);
+      this.tom(130, t + .19, .15, {vol:.28, ate:56, cena:true}); this.ruido(t + .19, .04, 180, .8, .09, true);
       t += passo; passo *= .955;
     }
   },
   subida(seg){ this.tom(98, 0, seg, {vol:.07, ate:392, ataque:seg * .8, tipo:'triangle', cena:true}); this.tom(147, 0, seg, {vol:.045, ate:588, ataque:seg * .85, cena:true}); },
-  impacto(){ this.ruido(0, 1.1, 120, .5, .7); this.tom(82, 0, 1.4, {vol:.6, ate:30}); this.sino(261.63, .03, .2); this.sino(392, .03, .13); this.sino(1046.5, .12, .08); },
+  impacto(){ this.ruido(0, 1.1, 140, .5, .46); this.tom(96, 0, 1.3, {vol:.42, ate:40}); this.sino(261.63, .03, .18); this.sino(392, .03, .12); this.sino(1046.5, .12, .07); },
   linha(){ [783.99, 987.77, 1174.66, 1567.98].forEach((f, i) => this.sino(f, i * .13, .17)); },
   jingle(){
     const E = 659.25, G = 783.99, C = 523.25, D = 587.33, q = .2;
@@ -530,32 +571,56 @@ const sfx = {
   },
 };
 
-/* ---------- trilha de fundo (duas faixas em laço, com troca suave) ---------- */
+/* ---------- trilha de fundo (decodificada na memória: laço sem emenda e sem engasgo de rede) ---------- */
 const musica = {
-  VOL:{festa:.5, tensa:.75}, els:{}, g:{}, alvo:'festa', pronto:false, baixa:false,
-  init(){   // precisa nascer dentro de um toque
-    if (this.pronto) return; this.pronto = true;
+  VOL:{festa:.4, tensa:.6},
+  LACO:{festa:[11.1688, 88.3068], tensa:[8.4869, 42.7774]},   // pontos medidos por _src/trilhas.py
+  bruto:{}, buf:{}, no:{}, g:{}, els:{}, fim:{}, ja:{}, alvo:'festa', pronto:false, baixa:false,
+  baixar(){
     for (const k of ['festa', 'tensa']){
-      const a = new Audio(`audio/${k}.mp3`); a.loop = true; a.preload = 'auto'; this.els[k] = a;
-      try{
-        if (sfx.ac){ const src = sfx.ac.createMediaElementSource(a), g = sfx.ac.createGain(); g.gain.value = 0; src.connect(g); g.connect(sfx.ac.destination); this.g[k] = g; }
-      }catch(e){}
-      if (!this.g[k]) a.volume = 0;
+      try{ this.bruto[k] = fetch(`audio/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }
+      catch(e){ this.bruto[k] = Promise.resolve(null); }
     }
   },
-  ajusta(seg){
-    if (!this.pronto) return;
+  init(){   // precisa nascer dentro de um toque
+    if (this.pronto || !sfx.ac || !sfx.out) return; this.pronto = true;
     for (const k of ['festa', 'tensa']){
-      const a = this.els[k], v = state.trilha && k === this.alvo ? this.VOL[k] * (this.baixa ? .38 : 1) : 0;
-      if (state.trilha){ if (a.paused){ const p = a.play(); if (p && p.catch) p.catch(()=>{}); } }
-      else if (!a.paused) setTimeout(() => { if (!state.trilha) a.pause(); }, 700);
-      const g = this.g[k];
-      if (g && sfx.ac){ try{ g.gain.cancelScheduledValues(sfx.ac.currentTime); g.gain.setTargetAtTime(v, sfx.ac.currentTime, (seg || .5) / 3); }catch(e){ g.gain.value = v; } }
-      else { try{ a.volume = v; }catch(e){} }
+      const g = sfx.ac.createGain(); g.gain.value = 0; g.connect(sfx.out); this.g[k] = g;
+      (this.bruto[k] || Promise.resolve(null)).then(ab => ab ? this.decodifica(ab) : null)
+        .then(b => { if (b) this.buf[k] = b; else this.reserva(k); this.ajusta(1.5); });
+    }
+  },
+  decodifica(ab){
+    return new Promise(res => {
+      try{ const p = sfx.ac.decodeAudioData(ab, b => res(b), () => res(null)); if (p && p.catch) p.catch(() => res(null)); }
+      catch(e){ res(null); }
+    });
+  },
+  // sem fetch ou sem decodificar: toca pelo elemento de áudio (laço comum)
+  reserva(k){ try{ const a = new Audio(`audio/${k}.mp3`); a.loop = true; a.preload = 'auto'; sfx.ac.createMediaElementSource(a).connect(this.g[k]); this.els[k] = a; }catch(e){} },
+  toca(k){
+    const b = this.buf[k];
+    if (b){
+      if (this.no[k]) return;
+      const n = sfx.ac.createBufferSource(), ini = this.LACO[k][0], fim = this.LACO[k][1];
+      n.buffer = b; n.loop = true; n.loopStart = ini; n.loopEnd = Math.min(fim, b.duration - .01); n.connect(this.g[k]);
+      n.start(0, k === 'festa' && this.ja[k] ? ini : 0);   // a introdução calma da festa só toca na primeira vez
+      this.no[k] = n; this.ja[k] = true;
+    } else if (this.els[k] && this.els[k].paused){ const p = this.els[k].play(); if (p && p.catch) p.catch(() => {}); }
+  },
+  cala(k){ const n = this.no[k]; if (n){ this.no[k] = null; try{ n.stop(); n.disconnect(); }catch(e){} } if (this.els[k]) this.els[k].pause(); },
+  ajusta(seg){
+    if (!this.pronto) return; seg = seg || .5;
+    const t = sfx.ac.currentTime;
+    for (const k of ['festa', 'tensa']){
+      const liga = state.trilha && k === this.alvo, v = liga ? this.VOL[k] * (this.baixa ? .42 : 1) : 0, g = this.g[k];
+      if (liga){ clearTimeout(this.fim[k]); this.fim[k] = null; this.toca(k); }
+      else if (!this.fim[k]) this.fim[k] = setTimeout(() => { this.fim[k] = null; this.cala(k); }, seg * 1700 + 300);
+      try{ g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, seg / 3); }catch(e){ g.gain.value = v; }
     }
   },
   modo(k, seg){ this.alvo = k; this.ajusta(seg || 1.4); },
-  abaixa(b){ this.baixa = b; this.ajusta(.25); },
+  abaixa(b){ if (this.baixa === b) return; this.baixa = b; this.ajusta(b ? .3 : .9); },
 };
 
 /* ---------- voz ---------- */
@@ -594,26 +659,28 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 
 /* ---------- partículas (neve, confete, fogos, brasas) ---------- */
 const FX = {
-  cv:$('fx'), ctx:null, parts:[], neve:false, raf:0, ult:0, w:0, h:0,
+  cv:$('fx'), ctx:null, parts:[], amb:null, taxa:6, lim:0, raf:0, ult:0, w:0, h:0,
   mede(){ const d = Math.min(devicePixelRatio || 1, 2); this.w = innerWidth; this.h = innerHeight; this.cv.width = this.w * d; this.cv.height = this.h * d; this.ctx = this.cv.getContext('2d'); this.ctx.setTransform(d, 0, 0, d, 0, 0); },
   add(p){ this.parts.push(p); this.vai(); },
   vai(){ if (!this.raf){ this.ult = performance.now(); this.raf = requestAnimationFrame(t => this.quadro(t)); } },
   quadro(agora){
     const dt = Math.min(.05, (agora - this.ult) / 1000); this.ult = agora;
     const c = this.ctx, P = this.parts;
-    if (this.neve && Math.random() < dt * 16) P.push({x:Math.random() * this.w, y:-8, vx:(Math.random() - .5) * 30, vy:40 + Math.random() * 60, g:0, life:9, size:1.5 + Math.random() * 2.5, color:'rgba(255,255,255,.75)', tipo:'dot'});
+    if (this.amb && Math.random() < dt * this.taxa) P.push(this.amb === 'neve'
+      ? {x:Math.random() * this.w, y:-8, vx:(Math.random() - .5) * 30, vy:40 + Math.random() * 60, g:0, life:9, size:1.5 + Math.random() * 2.5, color:'rgba(255,255,255,.7)', tipo:'dot', ate:this.lim}
+      : {x:Math.random() * this.w, y:(this.lim || this.h) + 6, vx:(Math.random() - .5) * 26, vy:-(26 + Math.random() * 46), g:-6, life:7, size:.9 + Math.random() * 1.7, color:Math.random() < .5 ? '#ffb45e' : '#ffd98a', tipo:'dot'});
     c.clearRect(0, 0, this.w, this.h);
     for (let i = P.length - 1; i >= 0; i--){
       const p = P[i];
       p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
       if (p.vr) p.rot += p.vr * dt;
-      if (p.life <= 0 || p.y > this.h + 20 || p.y < -40){ P.splice(i, 1); continue; }
-      c.globalAlpha = Math.min(1, p.life / .4); c.fillStyle = p.color;
+      if (p.life <= 0 || p.y > this.h + 20 || p.y < -40 || (p.ate && p.y > p.ate)){ P.splice(i, 1); continue; }
+      c.globalAlpha = Math.min(1, p.life / .4) * (p.ate ? Math.min(1, (p.ate - p.y) / 60) : 1); c.fillStyle = p.color;
       if (p.tipo === 'conf'){ c.save(); c.translate(p.x, p.y); c.rotate(p.rot); c.fillRect(-p.size, -p.size * .5, p.size * 2, p.size); c.restore(); }
       else { c.beginPath(); c.arc(p.x, p.y, p.size, 0, TAU); c.fill(); }
     }
     c.globalAlpha = 1;
-    if (P.length || this.neve) this.raf = requestAnimationFrame(t => this.quadro(t)); else this.raf = 0;
+    if (P.length || this.amb) this.raf = requestAnimationFrame(t => this.quadro(t)); else this.raf = 0;
   },
 };
 function estouro(x, y, o){
@@ -625,12 +692,12 @@ function estouro(x, y, o){
   }
 }
 
-/* ---------- globo de vidro (foto + física simples no canvas) ---------- */
+/* ---------- globo de vidro (foto parada no DOM + bolas num canvas do tamanho da esfera) ---------- */
 const G = (() => {
-  const cv = $('globo'), box = $('globoBox'), ctx = cv.getContext('2d'), EXT = 40;
-  let W = 0, H = 0, dpr = 1, R = 100, cx = 0, cy = 0, rp = 8, r = .078, S = 300;
-  let balls = [], flocos = [], sprites = new Map(), acum = 0, ult = 0, camGlobo = null, camVidro = null;
-  const g = {mix:0, mixAlvo:0, pausado:false, fly:null};
+  const cv = $('globo'), box = $('globoBox'), cena = $('gCena'), vidro = $('gVidro'), brilho = $('gBrilho'), ctx = cv.getContext('2d');
+  let W = 0, H = 0, dpr = 1, R = 0, cx = 0, cy = 0, rp = 8, r = .078, S = 300, L = 200;
+  let balls = [], flocos = [], sprites = new Map(), acum = 0, ult = 0, tremia = false;
+  const g = {mix:0, mixAlvo:0, pausado:false, fly:null, rajada:0, brilho};
   const chao = () => GEO.chao - .035;
 
   function desenhaBola(c, n, raio){
@@ -650,31 +717,26 @@ const G = (() => {
       c.fillText(String(n), -raio * .01, raio * .02);
     }
   }
-  function fazSprites(){
-    sprites.clear();
-    const lado = Math.ceil(rp * 2 * dpr) + 4;
-    for (let n = 1; n <= state.max; n++){
-      const s = document.createElement('canvas'); s.width = s.height = lado;
-      const c = s.getContext('2d'); c.imageSmoothingQuality = 'high'; c.translate(lado / 2, lado / 2); c.scale(dpr, dpr); desenhaBola(c, n, rp);
-      sprites.set(n, s);
-    }
+  function sprite(n, raio){
+    const lado = Math.ceil(raio * 2 * dpr) + 4, s = document.createElement('canvas'); s.width = s.height = lado;
+    const c = s.getContext('2d'); c.imageSmoothingQuality = 'high'; c.translate(lado / 2, lado / 2); c.scale(dpr, dpr); desenhaBola(c, n, raio);
+    return s;
   }
-  function camada(im, ladoCss){
-    if (!im) return null;
-    const px = Math.max(8, Math.min(im.naturalWidth, Math.round(ladoCss * dpr)));
-    const c = document.createElement('canvas'); c.width = c.height = px;
-    const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(im, 0, 0, px, px);
-    return c;
-  }
-  function mede(){
-    W = box.clientWidth; H = box.clientHeight; if (!W || !H) return;
-    dpr = Math.min(devicePixelRatio || 1, 2.5);
-    cv.width = Math.round(W * dpr); cv.height = Math.round((H + EXT) * dpr);
-    R = Math.max(46, Math.min(W * .43, (H - 2) / 2.72));
-    cx = W / 2; cy = (H - R * 2.72) / 2 + R * 1.01;
-    S = R / GEO.r; rp = r * R;
-    camGlobo = camada(IMG.globo, S); camVidro = camada(IMG.vidro, R * 2 * GEO.vidro);
-    fazSprites();
+  function fazSprites(){ sprites.clear(); if (!R) return; for (let n = 1; n <= state.max; n++) sprites.set(n, sprite(n, rp)); }
+  const quadra = (el, x, y, raio) => { const s = el.style; s.left = (x - raio) + 'px'; s.top = (y - raio) + 'px'; s.width = s.height = (raio * 2) + 'px'; };
+  function mede(forca){
+    const w = box.clientWidth, h = box.clientHeight; if (!w || !h) return;
+    const d = Math.min(devicePixelRatio || 1, 2.5), nR = Math.max(46, Math.min(w * .43, (h - 2) / 2.72));
+    // só refaz canvas e sprites quando o tamanho muda de verdade (evita engasgo a cada pequeno ajuste de layout)
+    const refaz = forca === true || Math.abs(nR - R) > .5 || d !== dpr;
+    W = w; H = h;
+    if (refaz){ R = nR; dpr = d; S = R / GEO.r; L = Math.round(R * 2 * dpr); cv.width = cv.height = L; }
+    rp = r * R; cx = W / 2; cy = (H - R * 2.72) / 2 + R * 1.01;
+    const s = cena.style, ox = GEO.cx * S, oy = GEO.cy * S;
+    s.width = s.height = S + 'px'; s.left = (cx - ox) + 'px'; s.top = (cy - oy) + 'px';
+    quadra(cv, ox, oy, R); quadra(vidro, ox, oy, R * 1.004); quadra(brilho, ox, oy, R * .985);
+    const im = vidro.firstElementChild; im.style.width = im.style.height = (R * 2 * GEO.vidro) + 'px';
+    if (refaz) fazSprites();
   }
   function arruma(){
     r = state.max === 75 ? .078 : .072;
@@ -685,7 +747,7 @@ const G = (() => {
     });
     for (let i = 0; i < 70; i++){ resolve(0, false); for (const b of balls){ b.px = b.x; b.py = b.y; } }
     flocos = Array.from({length:56}, () => { const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * .93; return {x:Math.cos(a) * d, y:Math.sin(a) * d, s:.005 + Math.random() * .008}; });
-    g.fly = null; mede();
+    g.fly = null; mede(true);
   }
   function resolve(om, atrito, dt){
     const lim = 1 - r, d2min = 4 * r * r, N = balls.length, fl = chao() - r;
@@ -727,41 +789,43 @@ const G = (() => {
     resolve(om, true, dt); resolve(om, false, dt); resolve(om, false, dt);
   }
   function desenha(agora){
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H + EXT);
-    const m = menosMov ? 0 : g.mix, sx = Math.sin(agora * .045) * 3 * m, sy = Math.cos(agora * .06) * 2 * m, X = cx + sx, Y = cy + sy;
-    if (camGlobo){ ctx.drawImage(camGlobo, X - GEO.cx * S, Y - GEO.cy * S, S, S); }
-    else { ctx.fillStyle = 'rgba(8,34,28,.72)'; ctx.beginPath(); ctx.arc(X, Y, R, 0, TAU); ctx.fill(); }
-    ctx.save(); ctx.beginPath(); ctx.arc(X, Y, R * .985, 0, TAU); ctx.clip();
+    const k = L / (2 * R), m = L / 2;
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, L, L);
+    ctx.save(); ctx.beginPath(); ctx.arc(m, m, R * .985 * k, 0, TAU); ctx.clip();
     for (const b of balls){
       if (b.fora) continue; const s = sprites.get(b.n); if (!s) continue;
-      ctx.save(); ctx.translate(X + b.x * R, Y + b.y * R); ctx.rotate(b.rot); ctx.drawImage(s, -s.width / dpr / 2, -s.height / dpr / 2, s.width / dpr, s.height / dpr); ctx.restore();
+      const c = Math.cos(b.rot) * k / dpr, sn = Math.sin(b.rot) * k / dpr;
+      ctx.setTransform(c, sn, -sn, c, m + b.x * R * k, m + b.y * R * k);
+      ctx.drawImage(s, -s.width / 2, -s.height / 2);
     }
-    ctx.fillStyle = 'rgba(255,255,255,.82)';
-    for (const f of flocos){ if (f.y > chao()) continue; ctx.beginPath(); ctx.arc(X + f.x * R, Y + f.y * R, f.s * R, 0, TAU); ctx.fill(); }
+    ctx.setTransform(k, 0, 0, k, m, m);
+    ctx.fillStyle = 'rgba(255,255,255,.82)'; ctx.beginPath();
+    for (const f of flocos){ if (f.y > chao()) continue; const x = f.x * R, y = f.y * R, q = f.s * R; ctx.moveTo(x + q, y); ctx.arc(x, y, q, 0, TAU); }
+    ctx.fill();
     ctx.restore();
-    if (camVidro){   // reflexos do vidro por cima das bolas
-      const l = R * 2 * GEO.vidro;
-      ctx.save(); ctx.beginPath(); ctx.arc(X, Y, R * 1.004, 0, TAU); ctx.clip();
-      ctx.globalCompositeOperation = 'screen'; ctx.drawImage(camVidro, X - l / 2, Y - l / 2, l, l); ctx.restore();
-    } else { ctx.lineWidth = Math.max(2, R * .022); ctx.strokeStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.arc(X, Y, R, 0, TAU); ctx.stroke(); }
     if (g.fly){
-      const f = g.fly, p = Math.min(1, (agora - f.t0) / f.dur), e = p * p * p;
-      ctx.save(); ctx.translate(X + f.x0 * (1 - e) * R, Y + f.y0 * (1 - e) * R); ctx.rotate(f.rot0 * (1 - e));
-      ctx.shadowColor = 'rgba(0,0,0,.5)'; ctx.shadowBlur = 18 * e;
-      desenhaBola(ctx, f.n, rp + e * (R * .8 - rp)); ctx.restore();
+      const f = g.fly, p = Math.min(1, (agora - f.t0) / f.dur), e = p * p * p, raio = rp + e * (R * .8 - rp);
+      const esc = raio * 2 * k / (f.sp.width - 4), a = f.rot0 * (1 - e), c = Math.cos(a) * esc, sn = Math.sin(a) * esc;
+      ctx.setTransform(c, sn, -sn, c, m + f.x0 * (1 - e) * R * k, m + f.y0 * (1 - e) * R * k);
+      ctx.drawImage(f.sp, -f.sp.width / 2, -f.sp.height / 2);
       if (p >= 1 && !f.fim){ f.fim = true; f.res(); }
     }
+    // o globo inteiro treme de leve enquanto mistura
+    const t = menosMov ? 0 : g.mix;
+    if (t > .02){ cena.style.transform = `translate(${(Math.sin(agora * .045) * 3 * t).toFixed(2)}px,${(Math.cos(agora * .06) * 2 * t).toFixed(2)}px)`; tremia = true; }
+    else if (tremia){ cena.style.transform = ''; tremia = false; }
   }
   function quadro(agora){
     requestAnimationFrame(quadro);
     const dtq = Math.min(.05, (agora - ult) / 1000 || 0); ult = agora;
-    if (g.pausado || !W) return;
+    if (g.pausado || !R) return;
     g.mix += (g.mixAlvo - g.mix) * Math.min(1, dtq * 7);
+    g.rajada = Math.max(0, g.rajada - dtq * .4);
     acum += dtq; let n = 0; while (acum >= 1 / 120 && n < 5){ passo(1 / 120); acum -= 1 / 120; n++; } if (n === 5) acum = 0;
-    const giro = (.12 + 4 * g.mix) * dtq, cs = Math.cos(giro), sn = Math.sin(giro);
+    const agito = g.mix + g.rajada * .7, giro = (.12 + 4 * g.mix + 2.4 * g.rajada) * dtq, cs = Math.cos(giro), sn = Math.sin(giro);
     for (const f of flocos){
       const x = f.x * cs - f.y * sn, y = f.x * sn + f.y * cs;
-      f.x = x + (Math.random() - .5) * .03 * g.mix; f.y = y + .08 * dtq;
+      f.x = x + (Math.random() - .5) * .03 * agito; f.y = y + .08 * dtq;
       if (f.x * f.x + f.y * f.y > .9 || f.y > chao()){ const a = Math.random() * TAU, d = Math.sqrt(Math.random()) * .88; f.x = Math.cos(a) * d; f.y = Math.sin(a) * d * .8 - .1; }
     }
     desenha(agora);
@@ -769,13 +833,14 @@ const G = (() => {
   g.pega = (n, dur) => new Promise(res => {
     const b = balls.find(b => b.n === n); if (!b){ res(); return; }
     b.fora = true;
-    g.fly = {n, t0:performance.now(), dur, x0:b.x, y0:b.y, rot0:Math.atan2(Math.sin(b.rot), Math.cos(b.rot)), res};
+    g.fly = {n, sp:sprite(n, R * .8), t0:performance.now(), dur, x0:b.x, y0:b.y, rot0:Math.atan2(Math.sin(b.rot), Math.cos(b.rot)), res};
     setTimeout(res, dur + 400);
   });
   g.tira = n => { balls = balls.filter(b => b.n !== n); g.fly = null; };
+  g.geo = () => { const b = box.getBoundingClientRect(); return {x:b.left + cx, y:b.top + cy, R}; };
   g.arruma = arruma; g.mede = mede; g.fazSprites = fazSprites;
   g.inicia = () => { arruma(); requestAnimationFrame(quadro); };
-  if ('ResizeObserver' in window) new ResizeObserver(mede).observe(box); else addEventListener('resize', mede);
+  if ('ResizeObserver' in window) new ResizeObserver(() => mede()).observe(box); else addEventListener('resize', () => mede());
   return g;
 })();
 
@@ -844,6 +909,7 @@ function aplicaTenso(seg){
   $('opReta').setAttribute('aria-checked', state.tenso);
   musica.modo(state.tenso ? 'tensa' : 'festa', seg);
   if (state.tenso) VID.init();
+  ambiente();
 }
 async function cartaoReta(){
   const c = $('reta'); c.hidden = false; await sleep(20); c.classList.add('on');
@@ -876,8 +942,11 @@ const SALTO = 'cubic-bezier(.3,1.5,.5,1)';
 const anim = (el, kf, o) => el.animate(kf, Object.assign({fill:'forwards', easing:'cubic-bezier(.2,.9,.25,1)'}, o)).finished.catch(() => {});
 const centro = () => { const r = $('stage').getBoundingClientRect(); return {x:r.left + r.width / 2, y:r.top + r.height / 2}; };
 function limpaCena(){ for (const el of PECAS){ el.getAnimations().forEach(a => a.cancel()); el.style.opacity = ''; } }
+const bbCv = $('bbCv'), bbCtx = bbCv.getContext('2d');
+let bbCor = -1;
 function mostraBola(n){
   const k = grupo(n);
+  if (k !== bbCor){ const im = IMG['bola' + k]; bbCtx.clearRect(0, 0, 760, 760); if (im) bbCtx.drawImage(im, 0, 0, 760, 760); bbCor = k; }
   bb.className = 'bigball g' + k; bb.style.setProperty('--ct', GRUPOS[k].ct);
   $('bbLetra').textContent = letra(n); $('bbNum').textContent = n;
 }
@@ -893,7 +962,7 @@ function rastro(el, corFn){
 
 // clipes de cinema da reta final
 const VID = {
-  els:[], saco:[], ult:null,
+  els:[], saco:[], ult:null, prep:null,
   init(){
     if (this.els.length) return;
     for (const nome of ['vela', 'presente', 'enfeite']){
@@ -909,7 +978,11 @@ const VID = {
     return this.ult = this.saco.pop();
   },
   // dentro do toque: deixa o próximo clipe liberado para tocar depois (economia de bateria bloqueia sem isso)
-  libera(){ for (const v of this.els){ if (!v.liberado){ v.liberado = true; try{ const p = v.play(); if (p && p.then) p.then(() => { v.pause(); try{ v.currentTime = 0; }catch(e){} }).catch(() => {}); }catch(e){} } } },
+  libera(){
+    if (!this.els.length) return; if (!this.prep) this.prep = this.prox();
+    const v = this.prep; if (!v || v.liberado) return; v.liberado = true;
+    try{ const p = v.play(); if (p && p.then) p.then(() => { v.pause(); try{ v.currentTime = 0; }catch(e){} }).catch(() => {}); }catch(e){}
+  },
 };
 function tocaVideo(v){
   return new Promise(res => {
@@ -994,7 +1067,7 @@ const CENAS = {
   },
   // reta final: um clipe de cinema, a luz toma a tela e a bola nasce dela
   async cinema(){
-    const v = VID.prox();
+    const v = VID.prep || VID.prox(); VID.prep = null;
     sfx.novaCena(); sfx.coracao(4.7, 80); sfx.subida(4.7);
     let ok = false, tFlash = null;
     if (v){
@@ -1035,9 +1108,9 @@ async function revela(n, rapido){
   $('rvOrdem').textContent = `${ordem}ª bola`;
   $('rvApelido').textContent = APELIDOS[n] || '';
   $('rvProx').hidden = !!autoSeg || ultima;
-  $('rvPainel').textContent = autoSeg ? 'Pausar o sorteio' : 'Ver o painel';
+  $('rvPainel').textContent = autoSeg ? 'Pausar o sorteio' : 'Voltar ao globo';
   rv.hidden = false; rv.className = 'reveal' + (tenso ? ' tenso' : '');
-  FX.neve = !menosMov && !tenso; FX.vai();
+  FX.amb = !menosMov && !tenso ? 'neve' : null; FX.taxa = 16; FX.lim = 0; FX.vai();
   await sleep(20); rv.classList.add('on');
   await sleep(230);
   G.pausado = true; G.tira(n);
@@ -1052,7 +1125,7 @@ async function revela(n, rapido){
     estouro(c.x, c.y, {n:44, cores:['#e2b25a', '#ffffff', g.c], vel:520, g:700, vida:1.2, tam:6, tipo:'conf', sobe:120});
     sfx.chegou(); vibra([30, 40, 90]);
   }
-  cantaNumero(n);
+  setTimeout(() => cantaNumero(n), 260);
   const como = await new Promise(res => {
     let t = null;
     const fim = c => { clearTimeout(t); $('rvProx').onclick = $('rvPainel').onclick = null; saiRevela = null; res(c); };
@@ -1062,7 +1135,7 @@ async function revela(n, rapido){
     if (autoSeg) t = setTimeout(() => fim('auto'), 4200);
   });
   // saída: a bola voa para o lugar dela na faixa
-  G.pausado = false; renderTudo(); rv.classList.add('saindo'); FX.neve = false;
+  G.pausado = false; renderTudo(); rv.classList.add('saindo'); FX.amb = null;
   const alvo = $('atual');
   if (como === 'prox' || !alvo || menosMov) await sleep(200);
   else {
@@ -1074,7 +1147,66 @@ async function revela(n, rapido){
     alvo.animate([{transform:'scale(1.3)'}, {transform:'scale(1)'}], {duration:320, easing:SALTO});
   }
   rv.hidden = true; rv.className = 'reveal'; limpaCena(); FX.parts.length = 0;
+  ambiente(); VIDA.agenda(1400);
   return como;
+}
+
+/* ---------- vida na tela do globo (pequenas animações enquanto se espera a próxima bola) ---------- */
+function ambiente(){   // neve leve caindo (ou brasas subindo, na reta final) sempre que a tela do globo está à vista
+  if (!rv.hidden) return;
+  const livre = comecou && !menosMov && $('menu').hidden && $('conferir').hidden;
+  FX.amb = livre ? (state.tenso ? 'brasa' : 'neve') : null; FX.taxa = 6;
+  const o = G.geo(); FX.lim = o.y + o.R * 1.8;
+  if (FX.amb) FX.vai();
+}
+const VIDA = {
+  t:null, ult:'',
+  livre(){ return comecou && !ocupado && !menosMov && document.visibilityState === 'visible' && rv.hidden && $('reta').hidden && ['menu', 'conferir', 'festa'].every(id => $(id).hidden); },
+  agenda(ms){ clearTimeout(this.t); this.t = setTimeout(() => this.roda(), ms || 3600 + Math.random() * 4200); },
+  roda(){
+    if (this.livre()){
+      const nomes = Object.keys(this.cenas).filter(k => k !== this.ult && (k !== 'sino' || $('atual')));
+      this.ult = nomes[Math.floor(Math.random() * nomes.length)];
+      try{ this.cenas[this.ult](); }catch(e){}
+    }
+    this.agenda();
+  },
+  cenas:{
+    estrela(){   // estrela cadente cruzando o alto da tela
+      const el = $('estrela'), b = $('globoBox'), w = b.clientWidth, h = b.clientHeight, dir = Math.random() < .5 ? 1 : -1;
+      const x0 = dir > 0 ? -130 : w + 10, x1 = dir > 0 ? w + 10 : -130, y0 = h * (.02 + Math.random() * .16), y1 = y0 + h * (.16 + Math.random() * .14);
+      const a = Math.atan2(y1 - y0, x1 - x0);
+      el.animate([{opacity:0, transform:`translate(${x0}px,${y0}px) rotate(${a}rad)`}, {opacity:1, offset:.2}, {opacity:1, offset:.75},
+        {opacity:0, transform:`translate(${x1}px,${y1}px) rotate(${a}rad)`}], {duration:1250, easing:'cubic-bezier(.4,0,.7,1)'});
+    },
+    brilho(){   // reflexo passando pelo vidro
+      G.brilho.firstElementChild.animate([{opacity:1, transform:'translateX(-150%) skewX(-16deg)'}, {opacity:1, transform:'translateX(400%) skewX(-16deg)'}], {duration:1300, easing:'ease-in-out'});
+    },
+    rajada(){   // a neve de dentro do globo rodopia e as bolas se ajeitam
+      G.rajada = 1; G.mixAlvo = .11; setTimeout(() => { if (!ocupado) G.mixAlvo = 0; }, 520);
+    },
+    poeira(){   // poeira dourada subindo ao redor da base
+      const o = G.geo(), cores = ['#f6d489', '#e2b25a', '#fff1c9'];
+      for (let i = 0; i < 30; i++) FX.add({x:o.x + (Math.random() - .5) * o.R * 1.7, y:o.y + o.R * (1.05 + Math.random() * .55), vx:(Math.random() - .5) * 16,
+        vy:-(14 + Math.random() * 44), g:-10, life:1.8 + Math.random() * 1.8, size:.8 + Math.random() * 1.6, color:cores[i % 3], tipo:'dot'});
+    },
+    sino(){   // a última bola balança como um sininho
+      const a = $('atual'); if (a) a.animate([0, -11, 9, -6, 4, -2, 0].map(g => ({transform:`rotate(${g}deg)`})), {duration:1500, easing:'ease-in-out'});
+    },
+  },
+};
+function enfeitaVida(){   // brilhos que piscam e luzes de fundo que acendem e apagam, em lugares sorteados
+  const v = $('vida'), al = (a, b) => (a + Math.random() * (b - a)).toFixed(2); let h = '';
+  for (let i = 0; i < 7; i++) h += `<i class="pisca" style="left:${al(3, 93)}%;top:${al(3, 82)}%;--t:${al(2.6, 5.6)}s;--d:-${al(0, 5)}s;--s:${al(8, 17)}px"></i>`;
+  for (let i = 0; i < 5; i++) h += `<i class="luz" style="left:${al(0, 90)}%;top:${al(0, 40)}%;--t:${al(3.5, 7.5)}s;--d:-${al(0, 6)}s;--s:${al(22, 52)}px"></i>`;
+  v.insertAdjacentHTML('afterbegin', h);
+  v.addEventListener('animationiteration', e => { const el = e.target; if (el.classList.contains('pisca')){ el.style.left = al(3, 93) + '%'; el.style.top = al(3, 82) + '%'; } });
+}
+function desenhaRaios(){   // raios atrás da bola revelada: desenhados uma vez num canvas pequeno, que a placa de vídeo só gira
+  const c = $('raios'), x = c.getContext('2d'), m = c.width / 2, gr = x.createRadialGradient(m, m, 0, m, m, m * .82);
+  gr.addColorStop(0, 'rgba(255,236,196,.085)'); gr.addColorStop(1, 'rgba(255,236,196,0)');
+  x.fillStyle = gr;
+  for (let i = 0; i < 20; i++){ const a = i * TAU / 20; x.beginPath(); x.moveTo(m, m); x.arc(m, m, m, a, a + TAU / 40); x.closePath(); x.fill(); }
 }
 
 /* ---------- sortear ---------- */
@@ -1122,8 +1254,8 @@ function duasEtapas(btn, pergunta, acao){
     btn.textContent = pergunta(); btn.classList.add('armado'); t = setTimeout(volta, 4500);
   });
 }
-const abre = id => { $(id).hidden = false; };
-const fecha = id => { $(id).hidden = true; };
+const abre = id => { $(id).hidden = false; ambiente(); };
+const fecha = id => { $(id).hidden = true; ambiente(); };
 let festaTimer = null;
 function festa(tipo){
   if (ocupado) return;
@@ -1160,11 +1292,12 @@ function comeca(){
   destravaVoz(); seguraTela();
   const a = $('abre'); a.classList.add('sai'); setTimeout(() => { a.hidden = true; }, 540);
   setTimeout(() => VID.init(), 5000);
+  ambiente(); VIDA.agenda(2600);
 }
 
 /* ---------- eventos ---------- */
 btSortear.addEventListener('click', () => { if (autoTimer) pausaAuto(); else sortear(); });
-$('globo').addEventListener('click', () => { if (!autoTimer) sortear(); });
+$('gCena').addEventListener('click', () => { if (!autoTimer) sortear(); });
 $('globo').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); sortear(); } });
 $('btMenu').addEventListener('click', () => { renderMenu(); abre('menu'); });
 $('btConferir').addEventListener('click', () => { renderConferir(); abre('conferir'); });
@@ -1186,7 +1319,7 @@ $('faixa').addEventListener('click', e => {
 });
 document.addEventListener('click', e => {
   const f = e.target.closest('[data-fecha]');
-  if (f){ const folha = f.closest('.folha'); folha.hidden = true; if (folha.id === 'menu' && autoSeg && !autoTimer) agendaAuto(); return; }
+  if (f){ const folha = f.closest('.folha'); folha.hidden = true; ambiente(); if (folha.id === 'menu' && autoSeg && !autoTimer) agendaAuto(); return; }
   if (e.target.classList.contains('folha') && e.target.id === 'menu'){ fecha('menu'); if (autoSeg && !autoTimer) agendaAuto(); }
 });
 $('opVoz').addEventListener('click', () => { state.voz = !state.voz; salva(); renderMenu(); if (state.voz){ destravaVoz(); falar('Voz ligada'); } else { try{ speechSynthesis.cancel(); }catch(e){} musica.abaixa(false); } });
@@ -1211,7 +1344,7 @@ addEventListener('keydown', e => {
   if (e.key !== ' ' || e.target.closest('button')) return;
   if (!comecou || !$('menu').hidden || !$('conferir').hidden || !$('festa').hidden) return;
   e.preventDefault();
-  if (saiRevela){ if (!$('rvProx').hidden) saiRevela('prox'); else saiRevela('painel'); } else if (!autoTimer) sortear();
+  if (saiRevela) saiRevela('painel'); else if (!autoTimer) sortear();
 });
 addEventListener('resize', () => FX.mede());
 
@@ -1220,12 +1353,13 @@ let partiu = false;
 function partida(d){
   if (partiu) return; partiu = true;
   state = limpo(d && Array.isArray(d.drawn) ? d : carrega());
-  FX.mede(); renderTudo(); renderMenu(); renderAbre();
+  FX.mede(); renderTudo(); renderMenu(); renderAbre(); desenhaRaios(); enfeitaVida(); musica.baixar();
   document.body.classList.toggle('tenso', state.tenso);
   btReta.setAttribute('aria-pressed', state.tenso); btReta.textContent = state.tenso ? 'Reta final' : 'Por uma!';
   G.inicia();
   carregaTudo(p => { $('abreProg').style.width = Math.round(p * 100) + '%'; }).then(() => {
-    pronto = true; G.mede(); renderAbre(); $('abreBarra').style.opacity = 0;
+    pronto = true; G.mede(true); renderAbre(); $('abreBarra').style.opacity = 0;
+    for (const id of ['gift', 'snowball']){ const im = $(id); if (im.decode) im.decode().catch(() => {}); }
   });
   if (document.fonts && document.fonts.load) document.fonts.load(`800 20px Fraunces`).then(() => G.fazSprites()).catch(() => {});
   try{ window.claude && window.claude.hot && window.claude.hot.snapshot(() => ({max:state.max, drawn:state.drawn, voz:state.voz, som:state.som, trilha:state.trilha, rapido:state.rapido, tenso:state.tenso, retaVista:state.retaVista})); }catch(e){}
