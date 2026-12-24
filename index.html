@@ -318,24 +318,42 @@ img.prop{display:block;-webkit-user-drag:none}
 @keyframes guiFala{from{transform:scale(1.04,.96) rotate(-2deg)}to{transform:scale(.97,1.05) rotate(2deg)}}
 @keyframes guiPulo{from{transform:translateY(0) scale(1.07,.93)}to{transform:translateY(-15%) scale(.95,1.06) rotate(4deg)}}
 
-/* abertura */
-.abre{position:fixed;inset:0;z-index:60;display:grid;place-items:center;padding:24px;
+/* home: a escolha do jogo */
+.abre{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;overflow:auto;
+  padding:calc(18px + env(safe-area-inset-top,0px)) 18px calc(12px + env(safe-area-inset-bottom,0px));
   background:linear-gradient(rgba(7,19,15,.3),rgba(7,19,15,.78)),var(--noite) url(img/fundo-festa.webp) center/cover;transition:opacity .5s,transform .5s}
 .abre.sai{opacity:0;transform:scale(1.04);pointer-events:none}
-.abre-miolo{width:100%;max-width:400px;display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-.abre-icone{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 40px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.14);animation:flutua 4s ease-in-out infinite}
-@keyframes flutua{50%{transform:translateY(-6px)}}
-.abre h1{font-family:var(--display);font-weight:800;font-size:clamp(40px,12vw,54px);line-height:.98;letter-spacing:-.6px}
-.abre h1 i{display:block;font-weight:600;color:var(--ouro)}
-.abre-sub{font-size:16px;color:rgba(243,234,214,.82);text-wrap:balance;max-width:30ch}
-.abre-max{display:flex;align-items:center;gap:12px;font-size:15px;margin-top:4px}
-.abre .sortear{width:100%;margin-top:6px}
+.abre-miolo{width:100%;max-width:420px;min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.abre h1{font-family:var(--display);font-weight:800;font-size:clamp(34px,10vw,46px);line-height:1;letter-spacing:-.5px;margin-top:4px}
+.abre h1 i{font-weight:600;color:var(--ouro)}
+.abre-sub{font-size:16px;color:rgba(243,234,214,.82)}
+.jogo{position:relative;flex:1 1 0;min-height:168px;max-height:300px;width:100%;border-radius:26px;overflow:hidden;text-align:left;color:#fff;
+  border:1px solid rgba(255,255,255,.22);background:var(--veludo) center/cover no-repeat;box-shadow:0 14px 30px rgba(0,0,0,.45);transition:transform .15s}
+.jogo:active{transform:scale(.975)}
+.jogo:disabled{filter:saturate(.5) brightness(.75)}
+.jogo-bingo{background-image:linear-gradient(90deg,rgba(5,16,12,.5),rgba(5,16,12,0) 62%),url(img/fundo-festa.webp)}
+.jogo-gui{background-image:linear-gradient(90deg,rgba(18,14,84,.45),rgba(18,14,84,0) 62%),url(img/fundo-gui.webp);background-position:center,center 90%}
+.jogo-arte{position:absolute;right:-5%;bottom:-17%;height:120%;width:auto;pointer-events:none;animation:flutua 4s ease-in-out infinite}
+.jogo-globo{aspect-ratio:1;animation:none}   /* sem animação: o brilho do vidro precisa se misturar com o fundo do cartão */
+.jogo-globo>img:first-child{position:absolute;inset:0;width:100%;height:100%}
+.jogo-globo i{position:absolute;width:17%;aspect-ratio:1;left:calc(var(--x) * 1% - 8.5%);top:calc(var(--y) * 1% - 9.9%);background:center/contain no-repeat}
+.jogo-globo .jv{position:absolute;left:16.6%;top:5.3%;width:66.8%;height:66.8%;border-radius:50%;mix-blend-mode:screen}
+.jogo-gui .jogo-arte{right:2%;bottom:-3%;height:98%;transform-origin:50% 100%;animation:guiRespira 1.5s ease-in-out infinite alternate}
+.jogo-texto{position:absolute;left:18px;bottom:16px;display:flex;flex-direction:column;align-items:flex-start;gap:9px;max-width:56%}
+.jogo-nome{font-family:var(--display);font-weight:800;font-size:clamp(36px,11vw,46px);line-height:.95;letter-spacing:-.5px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.jogo-gui .jogo-nome{font-family:'Baloo 2',var(--display);letter-spacing:0;-webkit-text-stroke:7px #2b1b86;paint-order:stroke fill;text-shadow:0 4px 0 #1a1058}
+.jogo-vai{display:inline-flex;align-items:center;min-height:38px;padding:0 16px;border-radius:99px;font-weight:700;font-size:15px;white-space:nowrap;
+  background:var(--rubi);color:#fff;border:1px solid rgba(255,255,255,.4)}
+.jogo-gui .jogo-vai{background:#ffd23a;color:#2b1b86;border-color:#fff;font-family:'Baloo 2',var(--display);font-size:19px;padding-top:2px}
+.abre-linha{width:100%;min-height:44px;display:flex;align-items:center;justify-content:center}
+.abre-max{display:flex;align-items:center;gap:12px;font-size:15px}
 .abre .fantasma{width:100%}
 .abre-barra{width:120px;height:3px;border-radius:3px;background:rgba(255,255,255,.14);overflow:hidden;transition:opacity .4s}
 .abre-barra i{display:block;height:100%;width:0;background:var(--ouro);transition:width .25s}
+@keyframes flutua{50%{transform:translateY(-6px)}}
 
 @media (prefers-reduced-motion:reduce){
-  .painel .n.ult,.raios,.festa h2,.abre-icone,.chip.reta[aria-pressed="true"]::after,.cartao{animation:none}
+  .painel .n.ult,.raios,.festa h2,.jogo-arte,.chip.reta[aria-pressed="true"]::after,.cartao{animation:none}
   .vida{display:none}
 }
 </style>
@@ -425,7 +443,7 @@ img.prop{display:block;-webkit-user-drag:none}
     <div class="linha"><span>Sortear sozinho</span><div class="seg" id="opAuto"><button data-v="0">Não</button><button data-v="8">8 s</button><button data-v="15">15 s</button><button data-v="25">25 s</button></div></div>
     <div class="linha"><span>As cartelas vão até</span><div class="seg" id="opMax"><button data-v="75">75</button><button data-v="90">90</button></div></div>
     <p class="nota" id="notaMax" hidden>Para trocar entre 75 e 90, comece um novo jogo.</p>
-    <button class="largo" id="opGui">Jogo do Gui</button>
+    <button class="largo" id="opInicio">Voltar ao início</button>
     <button class="largo" id="opTela">Tela cheia</button>
     <button class="largo perigo" id="opNovo">Novo jogo</button>
   </div>
@@ -470,16 +488,23 @@ img.prop{display:block;-webkit-user-drag:none}
   </div>
 </div>
 
-<!-- abertura -->
+<!-- home: a escolha do jogo -->
 <div class="abre" id="abre">
   <div class="abre-miolo">
-    <img class="abre-icone" src="icone-512.png" alt="" width="132" height="132">
-    <h1>Bingo <i>de Natal</i></h1>
-    <p class="abre-sub">O globo sorteia, a voz canta o número e o painel guarda o que já saiu.</p>
-    <div class="abre-max" id="abreMax"><span>As cartelas vão até</span><div class="seg" id="segInicio"><button data-v="75">75</button><button data-v="90">90</button></div></div>
-    <button class="sortear" id="abreVai" disabled>Carregando…</button>
-    <button class="fantasma" id="abreNovo" hidden>Novo jogo</button>
-    <button class="gui-entra" id="abreGui" disabled><img src="img/noel-ola.webp" alt="">Jogo do Gui</button>
+    <h1>Noite <i>de Natal</i></h1>
+    <p class="abre-sub">Qual vai ser o jogo?</p>
+    <button class="jogo jogo-bingo" id="abreVai" disabled>
+      <span class="jogo-arte jogo-globo" aria-hidden="true"><img src="img/globo.webp" alt=""><i style="--x:37;--y:61;background-image:url(img/bolinha-0.webp)"></i><i style="--x:50;--y:62;background-image:url(img/bolinha-3.webp)"></i><i style="--x:63;--y:61;background-image:url(img/bolinha-1.webp)"></i><i style="--x:43.5;--y:50.5;background-image:url(img/bolinha-4.webp)"></i><i style="--x:56.5;--y:50.5;background-image:url(img/bolinha-2.webp)"></i><i style="--x:50;--y:40;background-image:url(img/bolinha-5.webp)"></i><img class="jv" src="img/vidro.webp" alt=""></span>
+      <span class="jogo-texto"><span class="jogo-nome">Bingo</span><span class="jogo-vai" id="abreVaiTxt">Carregando…</span></span>
+    </button>
+    <div class="abre-linha">
+      <div class="abre-max" id="abreMax"><span>As cartelas vão até</span><div class="seg" id="segInicio"><button data-v="75">75</button><button data-v="90">90</button></div></div>
+      <button class="fantasma" id="abreNovo" hidden>Novo jogo de bingo</button>
+    </div>
+    <button class="jogo jogo-gui" id="abreGui" disabled>
+      <img class="jogo-arte" src="img/noel-ola.webp" alt="">
+      <span class="jogo-texto"><span class="jogo-nome">Jogo do Gui</span><span class="jogo-vai">Jogar</span></span>
+    </button>
     <div class="abre-barra" id="abreBarra"><i id="abreProg"></i></div>
     <p class="nota">Deixe o volume alto e o celular fora do silencioso.</p>
   </div>
@@ -1216,14 +1241,14 @@ async function revela(n, rapido){
 function ambiente(){   // neve leve caindo (ou brasas subindo, na reta final) sempre que a tela do globo está à vista
   if (!rv.hidden) return;
   if (!$('gui').hidden){ FX.amb = menosMov ? null : 'neve'; FX.taxa = 5; FX.lim = 0; if (FX.amb) FX.vai(); return; }
-  const livre = comecou && !menosMov && $('menu').hidden && $('conferir').hidden;
+  const livre = comecou && !menosMov && $('abre').hidden && $('menu').hidden && $('conferir').hidden;
   FX.amb = livre ? (state.tenso ? 'brasa' : 'neve') : null; FX.taxa = 6;
   const o = G.geo(); FX.lim = o.y + o.R * 1.8;
   if (FX.amb) FX.vai();
 }
 const VIDA = {
   t:null, ult:'',
-  livre(){ return comecou && !ocupado && !menosMov && document.visibilityState === 'visible' && rv.hidden && $('reta').hidden && ['menu', 'conferir', 'festa', 'gui'].every(id => $(id).hidden); },
+  livre(){ return comecou && !ocupado && !menosMov && document.visibilityState === 'visible' && rv.hidden && $('reta').hidden && ['abre', 'menu', 'conferir', 'festa', 'gui'].every(id => $(id).hidden); },
   agenda(ms){ clearTimeout(this.t); this.t = setTimeout(() => this.roda(), ms || 3600 + Math.random() * 4200); },
   roda(){
     if (this.livre()){
@@ -1488,14 +1513,14 @@ const GUI = (() => {
     try{ video.pause(); }catch(e){} video.classList.remove('on');
     try{ speechSynthesis.cancel(); }catch(e){}
     cala(); musica.abaixa(false);
-    if (falas[18]) toca(18);   // despedida, já de volta ao bingo
+    if (falas[18]) toca(18);   // despedida, já de volta à home
     musica.modo(state.tenso ? 'tensa' : 'festa', .8); ambiente(); VIDA.agenda(2000);
   }
   campo.addEventListener('pointerdown', e => { const el = e.target.closest('.cai'); if (el){ e.preventDefault(); pega(el); } });
   // sair pede dois toques, para o dedinho não fechar o jogo sem querer
   const desarma = () => { clearTimeout(sairT); sairT = null; sair.textContent = '✕'; sair.classList.remove('armado'); };
   sair.addEventListener('click', () => {
-    if (sairT){ desarma(); fecha(); return; }
+    if (sairT){ desarma(); fecha(); inicio(); return; }
     sair.textContent = 'Sair?'; sair.classList.add('armado'); sairT = setTimeout(desarma, 3000);
   });
   return {abre, fecha, prepara};
@@ -1509,15 +1534,24 @@ function renderAbre(){
   for (const b of $('segInicio').children) b.setAttribute('aria-pressed', +b.dataset.v === state.max);
   const b = $('abreVai');
   b.disabled = !pronto; $('abreGui').disabled = !pronto;
-  b.textContent = !pronto ? 'Carregando…' : q ? `Continuar · ${q} ${q === 1 ? 'bola' : 'bolas'}` : 'Começar';
+  $('abreVaiTxt').textContent = !pronto ? 'Carregando…' : q ? `Continuar · ${q} ${q === 1 ? 'bola' : 'bolas'}` : 'Começar';
 }
-function comeca(){
-  if (comecou) return; comecou = true;
-  sfx.init(); musica.init(); musica.alvo = state.tenso ? 'tensa' : 'festa'; musica.ajusta(1.2);
-  destravaVoz(); seguraTela();
-  const a = $('abre'); a.classList.add('sai'); setTimeout(() => { a.hidden = true; }, 540);
-  setTimeout(() => VID.init(), 5000);
-  ambiente(); VIDA.agenda(2600);
+function comeca(){   // sai da home para o bingo; na primeira vez também liga som, voz e tela acesa
+  if (!comecou){
+    comecou = true;
+    sfx.init(); musica.init(); musica.alvo = state.tenso ? 'tensa' : 'festa'; musica.ajusta(1.2);
+    destravaVoz(); seguraTela();
+    setTimeout(() => VID.init(), 5000);
+  }
+  const a = $('abre'); a.classList.add('sai');
+  setTimeout(() => { if (a.classList.contains('sai')){ a.hidden = true; ambiente(); } }, 540);
+  VIDA.agenda(2600);
+}
+function inicio(){   // volta para a home, com o bingo guardado como está
+  pausaAuto(); renderAbre();
+  const a = $('abre'); a.hidden = false;
+  requestAnimationFrame(() => requestAnimationFrame(() => a.classList.remove('sai')));
+  ambiente();
 }
 
 /* ---------- eventos ---------- */
@@ -1559,7 +1593,7 @@ $('ftSegue').addEventListener('click', fechaFesta);
 $('ftConferir').addEventListener('click', () => { fechaFesta(); renderConferir(); abre('conferir'); });
 $('abreVai').addEventListener('click', comeca);
 $('abreGui').addEventListener('click', () => { comeca(); GUI.abre(); });
-$('opGui').addEventListener('click', () => { fecha('menu'); GUI.abre(); });
+$('opInicio').addEventListener('click', () => { fecha('menu'); inicio(); });
 $('segInicio').addEventListener('click', e => { const b = e.target.closest('button'); if (!b || state.drawn.length || +b.dataset.v === state.max) return; novoJogo(+b.dataset.v); });
 const telaCheia = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
 if (!telaCheia) $('opTela').hidden = true;
@@ -1569,7 +1603,7 @@ $('opTela').addEventListener('click', async () => {
 addEventListener('keydown', e => {
   if (e.key === 'Escape'){ for (const id of ['menu', 'conferir']) fecha(id); if (!$('festa').hidden) fechaFesta(); return; }
   if (e.key !== ' ' || e.target.closest('button')) return;
-  if (!comecou || !$('menu').hidden || !$('conferir').hidden || !$('festa').hidden || !$('gui').hidden) return;
+  if (!comecou || !$('abre').hidden || !$('menu').hidden || !$('conferir').hidden || !$('festa').hidden || !$('gui').hidden) return;
   e.preventDefault();
   if (saiRevela) saiRevela('painel'); else if (!autoTimer) sortear();
 });
