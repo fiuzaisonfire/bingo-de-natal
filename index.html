@@ -689,26 +689,37 @@ async function carregaTudo(prog){
 
 /* ---------- efeitos sonoros ---------- */
 const sfx = {
-  ac:null, out:null, voz:null, nb:null, cena:null,
+  ac:null, out:null, voz:null, mus:null, nb:null, cena:null, sessao:false,
   init(){
     if (!this.ac){
       try{
         const ac = this.ac = new (window.AudioContext || window.webkitAudioContext)();
-        // tudo passa por um limitador: música, efeitos e batidas somados não estouram o alto-falante
+        // efeitos e narrador passam por um limitador, para não estourar o alto-falante.
+        // A trilha vai por fora dele (this.mus): efeito alto nenhum abaixa a música.
         const lim = ac.createDynamicsCompressor();
-        lim.threshold.value = -10; lim.knee.value = 8; lim.ratio.value = 14; lim.attack.value = .003; lim.release.value = .2;
-        this.out = ac.createGain(); this.out.gain.value = .9; this.out.connect(lim); lim.connect(ac.destination);
+        lim.threshold.value = -9; lim.knee.value = 8; lim.ratio.value = 12; lim.attack.value = .002; lim.release.value = .2;
+        this.out = ac.createGain(); this.out.gain.value = .82; this.out.connect(lim); lim.connect(ac.destination);
         this.voz = ac.createGain(); this.voz.connect(this.out);   // por onde passa o narrador
+        this.mus = ac.createGain(); this.mus.gain.value = .9; this.mus.connect(ac.destination);   // por onde passa a trilha
+        ac.onstatechange = () => this.acorda();
       }catch(e){}
     }
-    if (this.ac && this.ac.state === 'suspended') this.ac.resume().catch(()=>{});
+    this.acorda();
+  },
+  // iPhone: ligação, Siri, troca de app ou tela bloqueada deixam o áudio parado ("suspended" ou "interrupted").
+  // Chamado em todo toque, na volta do app e pelo vigia: religa o que tiver parado.
+  acorda(){
+    const ac = this.ac; if (!ac) return;
+    if (ac.state !== 'running' && ac.state !== 'closed'){
+      try{ const p = ac.resume(); if (p && p.catch) p.catch(() => {}); }catch(e){}
+    }
     this.destrava();
   },
   // iPhone e iPad: com a chave lateral no silencioso, o som da página some. Um áudio comum tocando em silêncio
   // põe a sessão em "reprodução", e aí música, efeitos e falas saem mesmo com a chave no silencioso.
   mudo:null,
   destrava(){
-    try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){}
+    if (!this.sessao){ this.sessao = true; try{ if (navigator.audioSession) navigator.audioSession.type = 'playback'; }catch(e){} }   // uma vez só: mexer na sessão a cada toque pode cortar o som
     const maca = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
     if (!maca) return;
     try{
@@ -716,7 +727,7 @@ const sfx = {
       if (this.mudo.paused){ const p = this.mudo.play(); if (p && p.catch) p.catch(() => {}); }
     }catch(e){}
   },
-  get on(){ return state.som && this.ac && this.out; },
+  get on(){ return state.som && this.ac && this.out && this.ac.state !== 'closed'; },
   // sons presos a uma cena passam por um barramento que dá para calar (quem pula a cena não ouve o resto)
   novaCena(){ if (!this.ac || !this.out) return; this.cena = this.ac.createGain(); this.cena.connect(this.out); },
   calaCena(){ if (this.cena && this.ac){ try{ this.cena.gain.setTargetAtTime(0, this.ac.currentTime, .05); }catch(e){} this.cena = null; } },
@@ -768,11 +779,30 @@ const sfx = {
   },
 };
 
+/* volume com rampa reta e memória própria do valor. Cada navegador responde de um jeito a cancelScheduledValues
+   (o Safari volta ao valor inicial, que aqui era zero: a trilha sumia a cada troca). Aqui o valor de partida é
+   sempre calculado e escrito antes da rampa nova, então o volume nunca dá salto. */
+function Rampa(param, v){ this.p = param; this.pts = [[0, v]]; try{ param.value = v; }catch(e){} }
+Rampa.prototype.em = function(t){
+  const P = this.pts; if (t <= P[0][0]) return P[0][1];
+  for (let i = 1; i < P.length; i++) if (t < P[i][0]){ const a = P[i - 1], b = P[i]; return a[1] + (b[1] - a[1]) * (t - a[0]) / Math.max(1e-6, b[0] - a[0]); }
+  return P[P.length - 1][1];
+};
+Rampa.prototype.fim = function(){ return this.pts[this.pts.length - 1][1]; };
+Rampa.prototype.vai = function(t, pontos){
+  const v = this.em(t), p = this.p;
+  try{ p.cancelScheduledValues(t); p.setValueAtTime(v, t); for (const [tt, vv] of pontos) p.linearRampToValueAtTime(vv, tt); }
+  catch(e){ try{ p.value = pontos[pontos.length - 1][1]; }catch(e2){} }
+  this.pts = [[t, v]].concat(pontos);
+};
+
 /* ---------- trilha de fundo (decodificada na memória: laço sem emenda e sem engasgo de rede) ---------- */
 const musica = {
   VOL:{festa:.36, tensa:.56},
+  FUNDO:.62,    // quanto da trilha fica enquanto o narrador fala: ela abaixa um pouco, não para
+  BAIXA:.68,
   LACO:{festa:[11.1688, 88.3068], tensa:[8.4869, 42.7774]},   // pontos medidos por _src/trilhas.py
-  bruto:{}, buf:{}, no:{}, g:{}, els:{}, fim:{}, ja:{}, alvo:'festa', pronto:false, baixa:false,
+  bruto:{}, buf:{}, no:{}, g:{}, r:{}, rp:null, els:{}, fim:{}, ja:{}, alvo:'festa', pronto:false, baixa:false,
   baixar(){
     for (const k of ['festa', 'tensa']){
       try{ this.bruto[k] = fetch(`audio/${k}.mp3`).then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }
@@ -781,9 +811,9 @@ const musica = {
   },
   init(){   // precisa nascer dentro de um toque
     if (this.pronto || !sfx.ac || !sfx.out) return; this.pronto = true;
-    this.pato = sfx.ac.createGain(); this.pato.connect(sfx.out);
+    this.pato = sfx.ac.createGain(); this.pato.connect(sfx.mus); this.rp = new Rampa(this.pato.gain, 1);
     for (const k of ['festa', 'tensa']){
-      const g = sfx.ac.createGain(); g.gain.value = 0; g.connect(this.pato); this.g[k] = g;
+      const g = sfx.ac.createGain(); g.connect(this.pato); this.g[k] = g; this.r[k] = new Rampa(g.gain, 0);
       (this.bruto[k] || Promise.resolve(null)).then(ab => ab ? this.decodifica(ab) : null)
         .then(b => { if (b) this.buf[k] = b; else this.reserva(k); this.ajusta(1.5); });
     }
@@ -804,6 +834,8 @@ const musica = {
       n.buffer = b; n.loop = true; n.loopStart = ini; n.loopEnd = Math.min(fim, b.duration - .01); n.connect(this.g[k]);
       n.start(0, k === 'festa' && this.ja[k] ? ini : 0);   // a introdução calma da festa só toca na primeira vez
       this.no[k] = n; this.ja[k] = true;
+      // se o sistema matar o nó (interrupção de áudio), a trilha nasce de novo
+      n.onended = () => { if (this.no[k] === n){ this.no[k] = null; if (state.trilha && this.alvo === k) this.toca(k); } };
     } else if (this.els[k] && this.els[k].paused){ const p = this.els[k].play(); if (p && p.catch) p.catch(() => {}); }
   },
   cala(k){ const n = this.no[k]; if (n){ this.no[k] = null; try{ n.stop(); n.disconnect(); }catch(e){} } if (this.els[k]) this.els[k].pause(); },
@@ -811,33 +843,34 @@ const musica = {
     if (!this.pronto) return; seg = seg || .5;
     const t = sfx.ac.currentTime;
     for (const k of ['festa', 'tensa']){
-      const liga = state.trilha && k === this.alvo, v = liga ? this.VOL[k] * (this.baixa ? .42 : 1) : 0, g = this.g[k];
+      const liga = state.trilha && k === this.alvo, v = liga ? this.VOL[k] * (this.baixa ? this.BAIXA : 1) : 0, r = this.r[k];
       if (liga){ clearTimeout(this.fim[k]); this.fim[k] = null; this.toca(k); }
-      else if (!this.fim[k]) this.fim[k] = setTimeout(() => { this.fim[k] = null; this.cala(k); }, seg * 1700 + 300);
-      try{ g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(v, t, seg / 3); }catch(e){ g.gain.value = v; }
+      else if (!this.fim[k] && (this.no[k] || (this.els[k] && !this.els[k].paused))) this.fim[k] = setTimeout(() => { this.fim[k] = null; this.cala(k); }, seg * 1700 + 300);
+      if (Math.abs(r.fim() - v) > .001) r.vai(t, [[t + seg, v]]);   // já está no volume certo: não mexe (o sorteio chama isto a cada bola)
     }
   },
+  // vigia: de tempos em tempos confere se a trilha que devia estar tocando está mesmo
+  vigia(){ if (this.pronto && sfx.ac && sfx.ac.state === 'running') this.ajusta(.6); },
   modo(k, seg){ this.alvo = k; this.ajusta(seg || 1.4); },
   abaixa(b){ if (this.baixa === b) return; this.baixa = b; this.ajusta(b ? .3 : .9); },
   // a trilha mergulha entre dois instantes do relógio de áudio (a fala do narrador) e volta sozinha
   mergulho(t0, t1){
-    const p = this.pato; if (!p) return; const t = sfx.ac.currentTime;
-    try{
-      if (p.gain.cancelAndHoldAtTime) p.gain.cancelAndHoldAtTime(t); else p.gain.cancelScheduledValues(t);
-      if (t1 > t){ p.gain.setTargetAtTime(.32, Math.max(t, t0), .07); p.gain.setTargetAtTime(1, t1, .32); }
-      else p.gain.setTargetAtTime(1, t, .2);
-    }catch(e){}
+    const r = this.rp; if (!r) return; const t = sfx.ac.currentTime, v = r.em(t);
+    if (t1 > t){
+      const a = Math.max(t + .01, t0), b = Math.max(t1, a + .16);
+      r.vai(t, [[a, v], [a + .14, this.FUNDO], [b, this.FUNDO], [b + .4, 1]]);
+    } else if (v !== 1 || r.fim() !== 1) r.vai(t, [[t + .3, 1]]);
   },
 };
 
 /* ---------- narrador gravado: um arquivo só, tocado no mesmo relógio dos efeitos ---------- */
 const NARRA = {
   T:{"n1":[0.18,0.52],"n2":[0.88,0.72],"n3":[1.78,0.63],"n4":[2.59,0.54],"n5":[3.31,0.63],"n6":[4.12,0.72],"n7":[5.02,0.71],"n8":[5.91,0.55],"n9":[6.64,0.6],"n10":[7.42,0.71],"n11":[8.31,0.63],"n12":[9.12,0.64],"n13":[9.94,0.6],"n14":[10.72,0.77],"n15":[11.67,0.72],"n16":[12.57,0.98],"n17":[13.73,0.91],"n18":[14.82,0.84],"n19":[15.84,0.97],"n20":[16.99,0.71],"n21":[17.88,0.85],"n22":[18.91,1.0],"n23":[20.09,1.07],"n24":[21.34,0.91],"n25":[22.43,0.99],"n26":[23.6,1.03],"n27":[24.81,1.03],"n28":[26.02,0.97],"n29":[27.17,0.95],"n30":[28.3,0.6],"n31":[29.08,0.65],"n32":[29.91,0.95],"n33":[31.04,0.94],"n34":[32.16,0.87],"n35":[33.21,0.89],"n36":[34.28,0.94],"n37":[35.4,0.88],"n38":[36.46,0.83],"n39":[37.47,0.84],"n40":[38.49,0.66],"n41":[39.33,0.79],"n42":[40.3,0.98],"n43":[41.46,1.03],"n44":[42.67,0.99],"n45":[43.84,1.19],"n46":[45.21,1.05],"n47":[46.44,1.0],"n48":[47.62,0.91],"n49":[48.71,0.96],"n50":[49.85,0.87],"n51":[50.9,0.93],"n52":[52.01,1.12],"n53":[53.31,1.17],"n54":[54.66,1.13],"n55":[55.97,1.17],"n56":[57.32,1.18],"n57":[58.68,1.14],"n58":[60.0,1.11],"n59":[61.29,1.13],"n60":[62.6,0.82],"n61":[63.6,0.86],"n62":[64.64,1.13],"n63":[65.95,1.16],"n64":[67.29,1.1],"n65":[68.57,1.14],"n66":[69.89,1.19],"n67":[71.26,1.15],"n68":[72.59,1.03],"n69":[73.8,1.06],"n70":[75.04,0.78],"n71":[76.0,0.97],"n72":[77.15,1.13],"n73":[78.46,1.13],"n74":[79.77,1.05],"n75":[81.0,1.02],"n76":[82.2,1.14],"n77":[83.52,1.23],"n78":[84.93,0.97],"n79":[86.08,1.11],"n80":[87.37,0.74],"n81":[88.29,0.91],"n82":[89.38,1.12],"n83":[90.68,1.11],"n84":[91.97,1.07],"n85":[93.22,1.06],"n86":[94.46,1.17],"n87":[95.81,1.12],"n88":[97.11,1.01],"n89":[98.3,1.08],"n90":[99.56,0.89],"l0":[100.63,1.03],"l1":[101.84,1.06],"l2":[103.08,1.18],"l3":[104.44,1.03],"l4":[105.65,1.02],"bingo":[106.85,0.58],"linha":[107.61,0.75],"reta":[108.54,0.97],"atencao":[109.69,0.79],"a1":[110.66,0.71],"a3":[111.55,1.16],"a6":[112.89,0.92],"a7":[113.99,1.17],"a8":[115.34,1.07],"a10":[116.59,0.89],"a12":[117.66,0.8],"a13":[118.64,1.07],"a15":[119.89,1.27],"a18":[121.34,1.21],"a22":[122.73,1.47],"a24":[124.38,1.22],"a25":[125.78,1.14],"a31":[127.1,1.26],"a33":[128.54,1.22],"a45":[129.94,1.36],"a50":[131.48,1.09],"a51":[132.75,0.82],"a66":[133.75,1.43],"a77":[135.36,1.28],"a88":[136.82,1.3],"a90":[138.3,0.96]},   // fala: [onde começa, quanto dura], medido por _src/voz.py
-  bruto:null, buf:null, ini:false, g:null, nos:[], ate:0,
+  bruto:null, buf:null, ini:false, falhou:false, carga:null, g:null, nos:[], ate:0,
   baixar(){ try{ this.bruto = fetch('audio/voz.mp3').then(r => r.ok ? r.arrayBuffer() : null).catch(() => null); }catch(e){ this.bruto = Promise.resolve(null); } },
   init(){   // decodifica depois do primeiro toque
     if (this.ini || !sfx.ac) return; this.ini = true;
-    (this.bruto || Promise.resolve(null)).then(ab => ab ? musica.decodifica(ab) : null).then(b => { this.buf = b; });
+    this.carga = (this.bruto || Promise.resolve(null)).then(ab => ab ? musica.decodifica(ab) : null).then(b => { this.buf = b; this.falhou = !b; });
   },
   get pronto(){ return !!(this.buf && sfx.ac && sfx.voz); },
   // agenda as falas uma depois da outra, a partir de `quando` (segundos a contar de agora); devolve em quantos segundos tudo acaba
@@ -867,15 +900,19 @@ const NARRA = {
 };
 
 /* ---------- voz ---------- */
-let vozDestravada = false, vozTimer = null;
+// A voz do aparelho (speechSynthesis) toma a saída de som no iPhone e cala a trilha. Por isso ela só é usada
+// se a gravação do narrador não carregar; com a gravação no ar, nada aqui é chamado.
+let vozDestravada = false, vozTimer = null, falouAparelho = false;
+function calaAparelho(){ if (!falouAparelho) return; try{ speechSynthesis.cancel(); }catch(e){} }
 function destravaVoz(){
-  if (vozDestravada || !('speechSynthesis' in window)) return; vozDestravada = true;
+  if (vozDestravada || !NARRA.falhou || !('speechSynthesis' in window)) return; vozDestravada = true;
   try{ const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); }catch(e){}
 }
 function falar(txt){
   if (!state.voz || !('speechSynthesis' in window)) return;
   try{
-    speechSynthesis.cancel();
+    if (falouAparelho) speechSynthesis.cancel();
+    falouAparelho = true;
     const u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = .95;
     const vs = speechSynthesis.getVoices();
     const v = vs.find(v => /^pt[-_]BR/i.test(v.lang)) || vs.find(v => /^pt/i.test(v.lang));
@@ -895,9 +932,13 @@ function cantaNumero(n){
 // canta o número daqui a `quando` segundos e devolve em quantos segundos a fala acaba
 function falaNumero(n, quando){
   if (!state.voz) return 0;
-  if (NARRA.pronto) return NARRA.diz([...(letra(n) ? ['l' + grupo(n)] : []), 'n' + n, ...(APELIDOS[n] ? ['a' + n] : [])], quando);
-  setTimeout(() => cantaNumero(n), (quando || 0) * 1000);   // sem a gravação, a voz do aparelho
-  return (quando || 0) + 3.4;
+  const q = quando || 0, chaves = [...(letra(n) ? ['l' + grupo(n)] : []), 'n' + n, ...(APELIDOS[n] ? ['a' + n] : [])];
+  if (NARRA.pronto) return NARRA.diz(chaves, q);
+  if (NARRA.falhou){ setTimeout(() => cantaNumero(n), q * 1000); return q + 3.4; }   // a gravação não veio: voz do aparelho
+  // a gravação ainda está carregando: fala assim que chegar, se ainda for a tempo
+  const hora = performance.now() + q * 1000;
+  if (NARRA.carga) NARRA.carga.then(() => { if (NARRA.pronto && performance.now() < hora + 1500) NARRA.diz(chaves, Math.max(0, (hora - performance.now()) / 1000)); });
+  return q + 3;
 }
 
 /* ---------- tela ligada ---------- */
@@ -905,7 +946,12 @@ let wake = null, comecou = false;
 async function seguraTela(){
   try{ if ('wakeLock' in navigator && !wake){ wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } }catch(e){}
 }
-document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && comecou){ seguraTela(); sfx.init(); musica.ajusta(.4); } });
+const voltaSom = () => { if (document.visibilityState === 'visible' && comecou){ seguraTela(); sfx.init(); musica.ajusta(.4); } };
+document.addEventListener('visibilitychange', voltaSom);
+addEventListener('pageshow', voltaSom); addEventListener('focus', voltaSom);
+// todo toque religa o áudio antes de qualquer som (o toque é o único momento em que o iPhone deixa religar)
+for (const ev of ['pointerdown', 'touchend', 'keydown']) addEventListener(ev, () => { if (comecou) sfx.acorda(); }, {capture:true, passive:true});
+setInterval(() => { if (comecou && document.visibilityState === 'visible'){ sfx.acorda(); musica.vigia(); } }, 2500);
 
 /* ---------- partículas (neve, confete, fogos, brasas) ---------- */
 const FX = {
@@ -1469,7 +1515,7 @@ async function sortear(){
   const rest = restantes(); if (!rest.length) return;
   ocupado = true; paraTimer(); atualizaBotao();
   sfx.init(); destravaVoz(); seguraTela(); musica.ajusta(.4);
-  NARRA.init(); NARRA.cala(); try{ speechSynthesis.cancel(); }catch(e){}   // bola nova: o narrador da anterior se cala
+  NARRA.init(); NARRA.cala(); calaAparelho();   // bola nova: o narrador da anterior se cala
   if (state.tenso) VID.libera();
   const rapido = state.rapido || menosMov;
   let como = 'painel';
@@ -1500,8 +1546,7 @@ async function sortear(){
 function novoJogo(max){
   paraTimer(); autoSeg = 0;
   state.drawn = []; if (max) state.max = max; state.tenso = false; state.retaVista = false; salva();
-  G.arruma(); renderTudo(); renderMenu(); aplicaTenso(.8); renderAbre(); NARRA.cala();
-  try{ speechSynthesis.cancel(); }catch(e){}
+  G.arruma(); renderTudo(); renderMenu(); aplicaTenso(.8); renderAbre(); NARRA.cala(); calaAparelho();
 }
 function duasEtapas(btn, pergunta, acao){
   const base = btn.textContent; let t = null;
@@ -1752,7 +1797,7 @@ document.addEventListener('click', e => {
   if (f){ const folha = f.closest('.folha'); folha.hidden = true; ambiente(); if (folha.id === 'menu' && autoSeg && !autoTimer) agendaAuto(); return; }
   if (e.target.classList.contains('folha') && e.target.id === 'menu'){ fecha('menu'); if (autoSeg && !autoTimer) agendaAuto(); }
 });
-$('opVoz').addEventListener('click', () => { state.voz = !state.voz; salva(); renderMenu(); if (state.voz){ destravaVoz(); sfx.init(); NARRA.init(); if (NARRA.pronto) NARRA.diz(['atencao']); else falar('Voz ligada'); } else { NARRA.cala(); try{ speechSynthesis.cancel(); }catch(e){} musica.abaixa(false); } });
+$('opVoz').addEventListener('click', () => { state.voz = !state.voz; salva(); renderMenu(); if (state.voz){ destravaVoz(); sfx.init(); NARRA.init(); if (NARRA.pronto) NARRA.diz(['atencao']); else if (NARRA.falhou) falar('Voz ligada'); } else { NARRA.cala(); calaAparelho(); musica.abaixa(false); } });
 $('opSom').addEventListener('click', () => { state.som = !state.som; salva(); renderMenu(); if (state.som){ sfx.init(); sfx.chegou(); } });
 $('opRitmo').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; state.rapido = b.dataset.v === '1'; salva(); renderMenu(); });
 $('opAuto').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; autoSeg = +b.dataset.v; paraTimer(); renderMenu(); atualizaBotao(); });
